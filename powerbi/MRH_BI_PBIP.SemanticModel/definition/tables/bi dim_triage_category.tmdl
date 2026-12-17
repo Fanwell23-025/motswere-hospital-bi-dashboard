@@ -1,0 +1,48 @@
+table 'bi dim_triage_category'
+	lineageTag: 57b0f5e3-563f-4bc5-b00f-23f73e2b8e42
+
+	column triage_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 5d58007c-a7c3-4857-baae-accc94ccdb7c
+		summarizeBy: none
+		sourceColumn: triage_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: c0f7dbd4-a040-46e0-81ca-f186eaee506b
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_minutes_to_clinician
+		dataType: int64
+		formatString: 0
+		lineageTag: a2b6dc88-026b-4734-9147-abea06ff2d72
+		summarizeBy: none
+		sourceColumn: target_minutes_to_clinician
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Triage colour' = UPPER(LEFT('bi dim_triage_category'[category], 1)) & MID('bi dim_triage_category'[category], 2, 50)
+		dataType: string
+		lineageTag: f59f5651-334b-41bf-a58b-50ea861e3857
+		summarizeBy: none
+		sortByColumn: triage_key
+
+		annotation SummarizationSetBy = User
+
+	partition 'bi dim_triage_category' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "mrh_bi_proto"),
+				    bi_dim_triage_category = Source{[Schema="bi",Item="dim_triage_category"]}[Data]
+				in
+				    bi_dim_triage_category
+
+	annotation PBI_ResultType = Table
+

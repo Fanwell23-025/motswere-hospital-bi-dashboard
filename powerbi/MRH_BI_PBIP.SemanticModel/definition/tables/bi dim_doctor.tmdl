@@ -1,0 +1,65 @@
+table 'bi dim_doctor'
+	isHidden
+	lineageTag: 3fc64e6d-0ea4-4a85-ade6-c62db81fb1a1
+
+	column doctor_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 52b347be-350e-4853-b6e0-211c33680de0
+		summarizeBy: none
+		sourceColumn: doctor_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column doctor_id
+		dataType: string
+		lineageTag: 7ac0482a-e338-4e32-b245-6ac415e7fe67
+		summarizeBy: none
+		sourceColumn: doctor_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column specialization
+		dataType: string
+		lineageTag: eba74a3f-dd8c-42c4-b05a-3eab56cac06a
+		summarizeBy: none
+		sourceColumn: specialization
+
+		annotation SummarizationSetBy = Automatic
+
+	column years_experience
+		dataType: int64
+		formatString: 0
+		lineageTag: 393f372d-99c5-4600-b8e9-004b237f14e0
+		summarizeBy: none
+		sourceColumn: years_experience
+
+		annotation SummarizationSetBy = Automatic
+
+	column hospital_branch
+		dataType: string
+		lineageTag: da5d22f3-a3fc-49ef-9c97-194c30d2f2c8
+		summarizeBy: none
+		sourceColumn: hospital_branch
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_origin
+		dataType: string
+		lineageTag: 996b6e92-59a7-4d16-aacb-4d1d9207b5b5
+		summarizeBy: none
+		sourceColumn: data_origin
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi dim_doctor' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "mrh_bi_proto"),
+				    bi_dim_doctor = Source{[Schema="bi",Item="dim_doctor"]}[Data]
+				in
+				    bi_dim_doctor
+
+	annotation PBI_ResultType = Table
+

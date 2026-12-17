@@ -1,0 +1,1179 @@
+table _Measures
+	lineageTag: bb4b2f60-f82a-428c-8291-221ec480947f
+
+	measure 'AE Attendances' = CALCULATE(COUNTROWS('bi fact_encounter'), 'bi fact_encounter'[encounter_type] = "AE")
+		formatString: #,0
+		lineageTag: eef4b281-5f93-4b11-8356-5f81d790e3cf
+
+	measure 'Avg Wait (min)' = CALCULATE(AVERAGE('bi fact_encounter'[wait_minutes]), 'bi fact_encounter'[encounter_type] = "AE")
+		formatString: 0.0
+		lineageTag: 19fa1ff2-572c-4386-9c47-c52c03c7f65b
+
+	measure 'Median Wait (min)' = CALCULATE(MEDIAN('bi fact_encounter'[wait_minutes]), 'bi fact_encounter'[encounter_type] = "AE")
+		formatString: 0.0
+		lineageTag: 9d6f8798-f040-4e29-9c62-a6958c73a0b1
+
+	measure 'Seen Within Target %' =
+			DIVIDE(CALCULATE(COUNTROWS('bi fact_encounter'), 'bi fact_encounter'[encounter_type] = "AE", 'bi fact_encounter'[Within Target] = TRUE()),
+			       CALCULATE(COUNTROWS('bi fact_encounter'), 'bi fact_encounter'[encounter_type] = "AE", NOT ISBLANK('bi fact_encounter'[Within Target])))
+		formatString: 0.0%
+		lineageTag: edd35a3c-2df3-46c9-aaa2-ce73bacc8959
+
+	measure 'Stay Over 6h %' =
+			DIVIDE(
+			    CALCULATE(COUNTROWS('bi fact_encounter'), 'bi fact_encounter'[encounter_type] = "AE", 'bi fact_encounter'[length_of_stay_hours] > 6),
+			    CALCULATE(COUNTROWS('bi fact_encounter'), 'bi fact_encounter'[encounter_type] = "AE", NOT ISBLANK('bi fact_encounter'[length_of_stay_hours])))
+		formatString: 0.0%
+		lineageTag: 10864c24-9494-4819-8e27-e00d414dcbae
+
+	measure 'Bed Occupancy %' = DIVIDE(SUM('bi fact_daily_activity'[occupied_beds]), SUM('bi fact_daily_activity'[available_beds]))
+		formatString: 0.0%
+		lineageTag: 541fbc75-53e0-4806-8542-8a93664592d4
+
+	measure Admissions = CALCULATE(SUM('bi fact_daily_activity'[arrivals]), 'bi dim_department'[is_inpatient] = TRUE())
+		formatString: #,0
+		lineageTag: bf0259b6-1ae2-4816-b2e2-0a9f908e2ba4
+
+	measure Discharges = CALCULATE(SUM('bi fact_daily_activity'[departures]), 'bi dim_department'[is_inpatient] = TRUE())
+		formatString: #,0
+		lineageTag: 740eb0c0-a41d-4174-b089-4b7e12a03ff4
+
+	measure 'ALOS (days)' = DIVIDE(CALCULATE(AVERAGE('bi fact_encounter'[length_of_stay_hours]), 'bi fact_encounter'[encounter_type] = "IP"), 24)
+		formatString: 0.0
+		lineageTag: a2e1fd9d-bfa5-4d32-bb25-2482b3bd9e5c
+
+	measure 'Patients per Nurse' = DIVIDE(SUM('bi fact_staffing'[patients_covered]), SUM('bi fact_staffing'[nurses_on_duty]))
+		formatString: 0.0
+		lineageTag: 19541d20-1a43-4f15-9c7e-2ed8a919bff4
+
+	measure 'Overtime Hours' = SUM('bi fact_staffing'[overtime_hours])
+		formatString: #,0
+		lineageTag: b78add4e-8f01-4a4e-a6f2-f3a3aeb60610
+
+	measure 'Readmission %' =
+			DIVIDE(
+			    CALCULATE(COUNTROWS('bi fact_encounter'), 'bi fact_encounter'[encounter_type] = "IP", 'bi fact_encounter'[readmitted_30d] = TRUE()),
+			    CALCULATE(COUNTROWS('bi fact_encounter'), 'bi fact_encounter'[encounter_type] = "IP"))
+		formatString: 0.0%
+		lineageTag: a40994e6-82ab-41c6-afdb-f31e14cf54ee
+
+	measure 'Mortality %' =
+			DIVIDE(
+			    CALCULATE(COUNTROWS('bi fact_encounter'), 'bi fact_encounter'[encounter_type] = "IP", 'bi dim_disposition'[disposition] = "died"),
+			    CALCULATE(COUNTROWS('bi fact_encounter'), 'bi fact_encounter'[encounter_type] = "IP", NOT ('bi dim_disposition'[disposition] IN {"in_hospital", "unknown"})))
+		formatString: 0.0%
+		lineageTag: 21f43023-1c63-47f1-8828-3fe302750677
+
+	measure 'Patients per Nurse (what-if)' = DIVIDE(SUM('bi fact_staffing'[patients_covered]), SUM('bi fact_staffing'[nurses_on_duty]) + COUNTROWS('bi fact_staffing') * [Extra Nurses Value])
+		formatString: 0.0
+		lineageTag: cdfc82dd-48bb-4eed-a151-80e6b3e06342
+
+	measure 'Wards Over Capacity' = COUNTROWS(FILTER(VALUES('bi dim_department'[department_key]), [Bed Occupancy %] > 1))
+		formatString: #,0
+		displayFolder: Capacity and flow
+		lineageTag: e63fff12-a001-4952-848e-254e1051e72f
+
+	measure 'Average Daily Census' = AVERAGEX(VALUES('bi dim_date'[date_key]), CALCULATE(SUM('bi fact_daily_activity'[occupied_beds])))
+		formatString: #,0
+		displayFolder: Capacity and flow
+		lineageTag: ca21c6e3-79a9-4eed-83cd-167404e87476
+
+	measure 'Days Over Capacity' =
+			-- Inpatient wards only (A&E has no beds)
+			CALCULATE(
+			    SUMX('bi fact_daily_activity', IF(NOT ISBLANK('bi fact_daily_activity'[available_beds]) && 'bi fact_daily_activity'[occupied_beds] > 'bi fact_daily_activity'[available_beds], 1, 0)),
+			    'bi dim_department'[is_inpatient] = TRUE())
+		formatString: #,0
+		displayFolder: Capacity and flow
+		lineageTag: 22d171c1-ffb9-476b-b469-42f8e7d440fb
+
+	measure 'Net Flow' = [Admissions] - [Discharges]
+		formatString: #,0
+		displayFolder: Capacity and flow
+		lineageTag: f2b17816-9bad-4219-83b9-03e71892047a
+
+	measure 'Admission Rate from A&E %' =
+			DIVIDE(
+			    CALCULATE(COUNTROWS('bi fact_encounter'), 'bi fact_encounter'[encounter_type] = "AE", 'bi dim_disposition'[disposition] = "admitted"),
+			    [AE Attendances])
+		formatString: 0.0%
+		displayFolder: Capacity and flow
+		lineageTag: e1de8110-414b-40f0-aa1f-ac616092e8dd
+
+	measure 'Encounter Share %' = DIVIDE(COUNTROWS('bi fact_encounter'), CALCULATE(COUNTROWS('bi fact_encounter'), REMOVEFILTERS('bi dim_disposition')))
+		formatString: 0.0%
+		displayFolder: Quality and waiting
+		lineageTag: 6a43b79f-13f8-401b-9c3d-782958e4dc28
+
+	measure 'Wait Band Share %' =
+			DIVIDE(
+			    CALCULATE(COUNTROWS('bi fact_encounter'), 'bi fact_encounter'[encounter_type] = "AE", NOT ISBLANK('bi fact_encounter'[Wait Band])),
+			    CALCULATE(COUNTROWS('bi fact_encounter'), 'bi fact_encounter'[encounter_type] = "AE", NOT ISBLANK('bi fact_encounter'[Wait Band]), REMOVEFILTERS('bi fact_encounter'[Wait Band], 'bi fact_encounter'[Wait Band Order])))
+		formatString: 0.0%
+		displayFolder: Quality and waiting
+		lineageTag: 00fb8960-df29-4705-90aa-cdf4cbf76cb2
+
+	measure 'Avg Arrivals per Hour' =
+			DIVIDE(
+			    [AE Attendances],
+			    CALCULATE(DISTINCTCOUNT('bi fact_encounter'[start_date_key]), 'bi fact_encounter'[encounter_type] = "AE", REMOVEFILTERS('bi fact_encounter'[start_hour])))
+		formatString: 0.0
+		displayFolder: Quality and waiting
+		lineageTag: ddcc5886-329c-47e5-af45-259e9a528859
+
+	measure 'Ratio Breaches' =
+			-- One row of fact_staffing = one ward-shift. Inpatient wards only (A&E patients_covered counts arrivals, not patients on the ward).
+			-- Limits: 1:3 critical care (ICU), 1:30 general wards (scenario assumption; see 'KPI Targets').
+			SUMX(
+			    'bi fact_staffing',
+			    VAR lim = IF(RELATED('bi dim_department'[department_code]) = "ICU", 3, 30)
+			    VAR ppn = DIVIDE('bi fact_staffing'[patients_covered], 'bi fact_staffing'[nurses_on_duty])
+			    RETURN IF(RELATED('bi dim_department'[is_inpatient]) && ppn > lim, 1, 0))
+		formatString: #,0
+		displayFolder: Staffing
+		lineageTag: 861da226-1eba-4dbe-a79e-27ee441146e3
+
+	measure 'Inpatient Ward-Shifts' = CALCULATE(COUNTROWS('bi fact_staffing'), 'bi dim_department'[is_inpatient] = TRUE())
+		formatString: #,0
+		displayFolder: Staffing
+		lineageTag: c4b8a0b5-6449-4ac5-9fb4-0cd3e01b5758
+
+	measure 'Shifts Over Safe Ratio %' = DIVIDE([Ratio Breaches], [Inpatient Ward-Shifts])
+		formatString: 0.0%
+		displayFolder: Staffing
+		lineageTag: 21134bcc-8b10-4c7b-8078-3a27257871c6
+
+	measure 'Shifts Over Safe Ratio % (what-if)' =
+			VAR extra = [Extra Nurses Value]
+			VAR breaches =
+			    SUMX(
+			        'bi fact_staffing',
+			        VAR lim = IF(RELATED('bi dim_department'[department_code]) = "ICU", 3, 30)
+			        VAR ppn = DIVIDE('bi fact_staffing'[patients_covered], 'bi fact_staffing'[nurses_on_duty] + extra)
+			        RETURN IF(RELATED('bi dim_department'[is_inpatient]) && ppn > lim, 1, 0))
+			RETURN DIVIDE(breaches, [Inpatient Ward-Shifts])
+		formatString: 0.0%
+		displayFolder: Staffing
+		lineageTag: e5e411c7-48a2-4c98-98e3-73e1085e374e
+
+	measure 'Nurses Needed' =
+			-- Needed = patients covered / safe ratio, rounded up to whole nurses, per inpatient ward-shift
+			SUMX('bi fact_staffing', IF(RELATED('bi dim_department'[is_inpatient]), ROUNDUP(DIVIDE('bi fact_staffing'[patients_covered], IF(RELATED('bi dim_department'[department_code]) = "ICU", 3, 30)), 0)))
+		formatString: #,0
+		displayFolder: Staffing
+		lineageTag: 82e13d51-a026-43b5-b4be-2e182d3b02d8
+
+	measure 'Nurses Short' =
+			SUMX('bi fact_staffing',
+			    IF(RELATED('bi dim_department'[is_inpatient]),
+			        MAX(0, ROUNDUP(DIVIDE('bi fact_staffing'[patients_covered], IF(RELATED('bi dim_department'[department_code]) = "ICU", 3, 30)), 0) - 'bi fact_staffing'[nurses_on_duty])))
+		formatString: #,0
+		displayFolder: Staffing
+		lineageTag: 9b54115f-d3ea-434f-ab2e-13c16038c825
+
+	measure 'Nurses Needed per Shift' = DIVIDE([Nurses Needed], [Inpatient Ward-Shifts])
+		formatString: 0.0
+		displayFolder: Staffing
+		lineageTag: fa2d573b-c8e8-40d3-a208-b3686af1de34
+
+	measure 'Nurses Short per Shift' = DIVIDE([Nurses Short], [Inpatient Ward-Shifts])
+		formatString: 0.0
+		displayFolder: Staffing
+		lineageTag: 9bcb69f2-ee4a-4345-99d7-21130d4060da
+
+	measure 'Nurses on Duty per Shift' = DIVIDE(CALCULATE(SUM('bi fact_staffing'[nurses_on_duty]), 'bi dim_department'[is_inpatient] = TRUE()), [Inpatient Ward-Shifts])
+		formatString: 0.0
+		displayFolder: Staffing
+		lineageTag: b24abd17-61ea-4c28-8899-a8da9e74d329
+
+	measure 'Overtime per Shift (h)' = DIVIDE([Overtime Hours], COUNTROWS('bi fact_staffing'))
+		formatString: 0.0
+		displayFolder: Staffing
+		lineageTag: 10e9ca03-7f00-4516-afc5-a2fceb299e5b
+
+	measure 'Doctors per Shift' = AVERAGE('bi fact_staffing'[doctors_on_duty])
+		formatString: 0.0
+		displayFolder: Staffing
+		lineageTag: c1a224fd-d669-4554-85eb-2e5384abbcf3
+
+	measure 'Patients per Nurse Flag' =
+			-- Matrix cell label: value plus a warning symbol when above 1:30 (general) or 1:3 (ICU)
+			VAR p = [Patients per Nurse]
+			VAR lim = IF(SELECTEDVALUE('bi dim_department'[department_code]) = "ICU", 3, 30)
+			VAR ward = SELECTEDVALUE('bi dim_department'[is_inpatient], FALSE())
+			RETURN IF(ward && NOT ISBLANK(p), FORMAT(p, "0.0") & IF(p > lim, " ⚠", ""))
+		displayFolder: Staffing
+		lineageTag: 47aa74ed-ed3a-4573-a901-12e73935b883
+
+	measure 'Latest Run ID' =
+			-- Latest run of the MRH pipeline (its own load steps only)
+			VAR t = CALCULATE(MAX('bi etl_run_log'[started_at]), REMOVEFILTERS('bi etl_run_log'), 'bi etl_run_log'[step] IN {"load dim_date", "load dim_department", "load fact_encounter", "load fact_daily_activity", "load fact_staffing"})
+			RETURN CALCULATE(SELECTEDVALUE('bi etl_run_log'[run_id]), REMOVEFILTERS('bi etl_run_log'), 'bi etl_run_log'[started_at] = t)
+		displayFolder: Data quality
+		lineageTag: e9552c57-9f0f-447e-88eb-32801763c7f3
+
+	measure 'Last Refresh' =
+			VAR t = CALCULATE(MAX('bi etl_run_log'[started_at]), REMOVEFILTERS('bi etl_run_log'), 'bi etl_run_log'[step] IN {"load dim_date", "load dim_department", "load fact_encounter", "load fact_daily_activity", "load fact_staffing"})
+			RETURN IF(ISBLANK(t), "Not logged", FORMAT(t, "d mmm yyyy hh:nn"))
+		displayFolder: Data quality
+		lineageTag: 8b038382-7e60-40e1-abf6-339cd43ac5cc
+
+	measure 'DQ Rows Affected' =
+			VAR r = [Latest Run ID]
+			RETURN CALCULATE(SUM('bi dq_issue_log'[rows_affected]), KEEPFILTERS('bi dq_issue_log'[run_id] = r), KEEPFILTERS('bi dq_issue_log'[table_name] IN {"triage_register", "ipms_admissions", "staff_roster"}))
+		formatString: #,0
+		displayFolder: Data quality
+		lineageTag: 1ab31861-abf1-4f70-8319-5d2636460fa7
+
+	measure 'DQ Issues Logged' =
+			VAR r = [Latest Run ID]
+			RETURN CALCULATE(COUNTROWS('bi dq_issue_log'), KEEPFILTERS('bi dq_issue_log'[run_id] = r), KEEPFILTERS('bi dq_issue_log'[table_name] IN {"triage_register", "ipms_admissions", "staff_roster"}), KEEPFILTERS('bi dq_issue_log'[rows_affected] > 0))
+		formatString: #,0
+		displayFolder: Data quality
+		lineageTag: b97a0bb5-07f7-408c-bce7-7a463b37728e
+
+	measure 'ETL Rows In' =
+			VAR r = [Latest Run ID]
+			RETURN CALCULATE(SUM('bi etl_run_log'[rows_in]), KEEPFILTERS('bi etl_run_log'[run_id] = r), KEEPFILTERS('bi etl_run_log'[step] IN {"load dim_date", "load dim_department", "load fact_encounter", "load fact_daily_activity", "load fact_staffing"}))
+		formatString: #,0
+		displayFolder: Data quality
+		lineageTag: af3c2835-ccfe-4bfd-a88a-63410248ff8d
+
+	measure 'ETL Rows Out' =
+			VAR r = [Latest Run ID]
+			RETURN CALCULATE(SUM('bi etl_run_log'[rows_out]), KEEPFILTERS('bi etl_run_log'[run_id] = r), KEEPFILTERS('bi etl_run_log'[step] IN {"load dim_date", "load dim_department", "load fact_encounter", "load fact_daily_activity", "load fact_staffing"}))
+		formatString: #,0
+		displayFolder: Data quality
+		lineageTag: 938f8737-6ff4-4825-886e-c6a62674d1b1
+
+	measure 'Bed Occupancy % MoM Change' =
+			-- Latest month in the selection that has data, minus the month before it
+			VAR lastYM = CALCULATE(MAX('bi dim_date'[year_month_sort]), 'bi fact_daily_activity')
+			VAR prevYM = IF(MOD(lastYM, 100) = 1, lastYM - 89, lastYM - 1)
+			VAR cur = CALCULATE([Bed Occupancy %], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = lastYM)
+			VAR prev = CALCULATE([Bed Occupancy %], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = prevYM)
+			RETURN IF(NOT ISBLANK(cur) && NOT ISBLANK(prev), cur - prev)
+		formatString: 0.000
+		displayFolder: Card lines
+		lineageTag: c8c99f93-0881-4169-9716-5406b025d27e
+
+	measure 'Bed Occupancy % Card Line' =
+			VAR t = LOOKUPVALUE('KPI Targets'[Target], 'KPI Targets'[KPI], "Bed Occupancy %")
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Bed Occupancy %")
+			VAR isTrend = LEFT(dir, 5) = "trend"
+			VAR tgt = SWITCH(TRUE(),
+			    "Bed Occupancy %" = "Seen Within Target %", "SATS colours",
+			    "Bed Occupancy %" = "Bed Occupancy %", "Alert at 85%",
+			    "Bed Occupancy %" = "Left Without Being Seen %", "Proposed ≤2%",
+			    NOT ISBLANK(t) && t <> "", "Target " & t,
+			    "Set by MRH")
+			VAR d = [Bed Occupancy % MoM Change]
+			VAR chg = IF(NOT ISBLANK(d), IF(d > 0, "▲ ", IF(d < 0, "▼ ", "► ")) & FORMAT(ABS(d) * 100, "0.0") & " pts")
+			RETURN
+			    IF(isTrend,
+			        IF(ISBLANK(chg), "No previous month", chg & " vs last month"),
+			        IF(ISBLANK(chg), tgt, tgt & " · " & chg))
+		displayFolder: Card lines
+		lineageTag: 576b5876-5259-4c6b-8b83-b7d7cdb39315
+
+	measure 'Bed Occupancy % Change Colour' =
+			VAR d = [Bed Occupancy % MoM Change]
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Bed Occupancy %")
+			VAR better = IF(dir = "lower is better", d < 0, d > 0)
+			RETURN IF(ISBLANK(d) || d = 0 || LEFT(dir, 5) = "trend", "#4B5563", IF(better, "#1F5A96", "#C2410C"))
+		displayFolder: Card lines
+		lineageTag: 08f953ff-ce18-4411-84e7-9f684820258a
+
+	measure 'Average Daily Census MoM Change' =
+			-- Latest month in the selection that has data, minus the month before it
+			VAR lastYM = CALCULATE(MAX('bi dim_date'[year_month_sort]), 'bi fact_daily_activity')
+			VAR prevYM = IF(MOD(lastYM, 100) = 1, lastYM - 89, lastYM - 1)
+			VAR cur = CALCULATE([Average Daily Census], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = lastYM)
+			VAR prev = CALCULATE([Average Daily Census], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = prevYM)
+			RETURN IF(NOT ISBLANK(cur) && NOT ISBLANK(prev), cur - prev)
+		formatString: 0.000
+		displayFolder: Card lines
+		lineageTag: a3e4047d-b7b2-4f54-999f-47db0f1e4efd
+
+	measure 'Average Daily Census Card Line' =
+			VAR t = LOOKUPVALUE('KPI Targets'[Target], 'KPI Targets'[KPI], "Average Daily Census")
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Average Daily Census")
+			VAR isTrend = LEFT(dir, 5) = "trend"
+			VAR tgt = SWITCH(TRUE(),
+			    "Average Daily Census" = "Seen Within Target %", "SATS colours",
+			    "Average Daily Census" = "Bed Occupancy %", "Alert at 85%",
+			    "Average Daily Census" = "Left Without Being Seen %", "Proposed ≤2%",
+			    NOT ISBLANK(t) && t <> "", "Target " & t,
+			    "Set by MRH")
+			VAR d = [Average Daily Census MoM Change]
+			VAR chg = IF(NOT ISBLANK(d), IF(d > 0, "▲ ", IF(d < 0, "▼ ", "► ")) & FORMAT(ABS(d) * 1, "0") & "")
+			RETURN
+			    IF(isTrend,
+			        IF(ISBLANK(chg), "No previous month", chg & " vs last month"),
+			        IF(ISBLANK(chg), tgt, tgt & " · " & chg))
+		displayFolder: Card lines
+		lineageTag: 072e229a-067b-4d78-8f2b-dbb709f85a7d
+
+	measure 'Average Daily Census Change Colour' =
+			VAR d = [Average Daily Census MoM Change]
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Average Daily Census")
+			VAR better = IF(dir = "lower is better", d < 0, d > 0)
+			RETURN IF(ISBLANK(d) || d = 0 || LEFT(dir, 5) = "trend", "#4B5563", IF(better, "#1F5A96", "#C2410C"))
+		displayFolder: Card lines
+		lineageTag: b413f3ea-8ee8-4474-ae51-f9dde4ee1b1f
+
+	measure 'Days Over Capacity MoM Change' =
+			-- Latest month in the selection that has data, minus the month before it
+			VAR lastYM = CALCULATE(MAX('bi dim_date'[year_month_sort]), 'bi fact_daily_activity')
+			VAR prevYM = IF(MOD(lastYM, 100) = 1, lastYM - 89, lastYM - 1)
+			VAR cur = CALCULATE([Days Over Capacity], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = lastYM)
+			VAR prev = CALCULATE([Days Over Capacity], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = prevYM)
+			RETURN IF(NOT ISBLANK(cur) && NOT ISBLANK(prev), cur - prev)
+		formatString: 0.000
+		displayFolder: Card lines
+		lineageTag: 0eaca149-d6ad-496a-baa3-fa396c58b7f9
+
+	measure 'Days Over Capacity Card Line' =
+			VAR t = LOOKUPVALUE('KPI Targets'[Target], 'KPI Targets'[KPI], "Days Over Capacity")
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Days Over Capacity")
+			VAR isTrend = LEFT(dir, 5) = "trend"
+			VAR tgt = SWITCH(TRUE(),
+			    "Days Over Capacity" = "Seen Within Target %", "SATS colours",
+			    "Days Over Capacity" = "Bed Occupancy %", "Alert at 85%",
+			    "Days Over Capacity" = "Left Without Being Seen %", "Proposed ≤2%",
+			    NOT ISBLANK(t) && t <> "", "Target " & t,
+			    "Set by MRH")
+			VAR d = [Days Over Capacity MoM Change]
+			VAR chg = IF(NOT ISBLANK(d), IF(d > 0, "▲ ", IF(d < 0, "▼ ", "► ")) & FORMAT(ABS(d) * 1, "0") & "")
+			RETURN
+			    IF(isTrend,
+			        IF(ISBLANK(chg), "No previous month", chg & " vs last month"),
+			        IF(ISBLANK(chg), tgt, tgt & " · " & chg))
+		displayFolder: Card lines
+		lineageTag: f9f6b54a-ced6-496a-b0d7-5804e7f14ae4
+
+	measure 'Days Over Capacity Change Colour' =
+			VAR d = [Days Over Capacity MoM Change]
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Days Over Capacity")
+			VAR better = IF(dir = "lower is better", d < 0, d > 0)
+			RETURN IF(ISBLANK(d) || d = 0 || LEFT(dir, 5) = "trend", "#4B5563", IF(better, "#1F5A96", "#C2410C"))
+		displayFolder: Card lines
+		lineageTag: 970c20be-5008-40c9-a0cb-68e1bf14fea7
+
+	measure 'Net Flow MoM Change' =
+			-- Latest month in the selection that has data, minus the month before it
+			VAR lastYM = CALCULATE(MAX('bi dim_date'[year_month_sort]), 'bi fact_daily_activity')
+			VAR prevYM = IF(MOD(lastYM, 100) = 1, lastYM - 89, lastYM - 1)
+			VAR cur = CALCULATE([Net Flow], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = lastYM)
+			VAR prev = CALCULATE([Net Flow], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = prevYM)
+			RETURN IF(NOT ISBLANK(cur) && NOT ISBLANK(prev), cur - prev)
+		formatString: 0.000
+		displayFolder: Card lines
+		lineageTag: d6be7751-6f3e-4513-8579-dfe768934591
+
+	measure 'Net Flow Card Line' =
+			VAR t = LOOKUPVALUE('KPI Targets'[Target], 'KPI Targets'[KPI], "Net Flow")
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Net Flow")
+			VAR isTrend = LEFT(dir, 5) = "trend"
+			VAR tgt = SWITCH(TRUE(),
+			    "Net Flow" = "Seen Within Target %", "SATS colours",
+			    "Net Flow" = "Bed Occupancy %", "Alert at 85%",
+			    "Net Flow" = "Left Without Being Seen %", "Proposed ≤2%",
+			    NOT ISBLANK(t) && t <> "", "Target " & t,
+			    "Set by MRH")
+			VAR d = [Net Flow MoM Change]
+			VAR chg = IF(NOT ISBLANK(d), IF(d > 0, "▲ ", IF(d < 0, "▼ ", "► ")) & FORMAT(ABS(d) * 1, "#,0") & "")
+			RETURN
+			    IF(isTrend,
+			        IF(ISBLANK(chg), "No previous month", chg & " vs last month"),
+			        IF(ISBLANK(chg), tgt, tgt & " · " & chg))
+		displayFolder: Card lines
+		lineageTag: dc1aaff9-aecd-4b2d-8bfd-eb945516e055
+
+	measure 'Net Flow Change Colour' =
+			VAR d = [Net Flow MoM Change]
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Net Flow")
+			VAR better = IF(dir = "lower is better", d < 0, d > 0)
+			RETURN IF(ISBLANK(d) || d = 0 || LEFT(dir, 5) = "trend", "#4B5563", IF(better, "#1F5A96", "#C2410C"))
+		displayFolder: Card lines
+		lineageTag: 4a278fb8-6e0e-4a7d-87b0-4efccb1d5d1e
+
+	measure 'Admission Rate from A&E % MoM Change' =
+			-- Latest month in the selection that has data, minus the month before it
+			VAR lastYM = CALCULATE(MAX('bi dim_date'[year_month_sort]), 'bi fact_encounter')
+			VAR prevYM = IF(MOD(lastYM, 100) = 1, lastYM - 89, lastYM - 1)
+			VAR cur = CALCULATE([Admission Rate from A&E %], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = lastYM)
+			VAR prev = CALCULATE([Admission Rate from A&E %], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = prevYM)
+			RETURN IF(NOT ISBLANK(cur) && NOT ISBLANK(prev), cur - prev)
+		formatString: 0.000
+		displayFolder: Card lines
+		lineageTag: b6a8263f-7a85-4732-ba95-49e55886b128
+
+	measure 'Admission Rate from A&E % Card Line' =
+			VAR t = LOOKUPVALUE('KPI Targets'[Target], 'KPI Targets'[KPI], "Admission Rate from A&E %")
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Admission Rate from A&E %")
+			VAR isTrend = LEFT(dir, 5) = "trend"
+			VAR tgt = SWITCH(TRUE(),
+			    "Admission Rate from A&E %" = "Seen Within Target %", "SATS colours",
+			    "Admission Rate from A&E %" = "Bed Occupancy %", "Alert at 85%",
+			    "Admission Rate from A&E %" = "Left Without Being Seen %", "Proposed ≤2%",
+			    NOT ISBLANK(t) && t <> "", "Target " & t,
+			    "Set by MRH")
+			VAR d = [Admission Rate from A&E % MoM Change]
+			VAR chg = IF(NOT ISBLANK(d), IF(d > 0, "▲ ", IF(d < 0, "▼ ", "► ")) & FORMAT(ABS(d) * 100, "0.0") & " pts")
+			RETURN
+			    IF(isTrend,
+			        IF(ISBLANK(chg), "No previous month", chg & " vs last month"),
+			        IF(ISBLANK(chg), tgt, tgt & " · " & chg))
+		displayFolder: Card lines
+		lineageTag: eaf9e3f0-9076-4d4d-a379-e8c0aa7e34df
+
+	measure 'Admission Rate from A&E % Change Colour' =
+			VAR d = [Admission Rate from A&E % MoM Change]
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Admission Rate from A&E %")
+			VAR better = IF(dir = "lower is better", d < 0, d > 0)
+			RETURN IF(ISBLANK(d) || d = 0 || LEFT(dir, 5) = "trend", "#4B5563", IF(better, "#1F5A96", "#C2410C"))
+		displayFolder: Card lines
+		lineageTag: 2cab8740-6f0e-46fc-94eb-868c76c9d7e1
+
+	measure 'A&E Attendances MoM Change' =
+			-- Latest month in the selection that has data, minus the month before it
+			VAR lastYM = CALCULATE(MAX('bi dim_date'[year_month_sort]), 'bi fact_encounter')
+			VAR prevYM = IF(MOD(lastYM, 100) = 1, lastYM - 89, lastYM - 1)
+			VAR cur = CALCULATE([A&E Attendances], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = lastYM)
+			VAR prev = CALCULATE([A&E Attendances], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = prevYM)
+			RETURN IF(NOT ISBLANK(cur) && NOT ISBLANK(prev), cur - prev)
+		formatString: 0.000
+		displayFolder: Card lines
+		lineageTag: 3bc292aa-654e-4f0f-9b1c-2dc535ae68b2
+
+	measure 'A&E Attendances Card Line' =
+			VAR t = LOOKUPVALUE('KPI Targets'[Target], 'KPI Targets'[KPI], "A&E Attendances")
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "A&E Attendances")
+			VAR isTrend = LEFT(dir, 5) = "trend"
+			VAR tgt = SWITCH(TRUE(),
+			    "A&E Attendances" = "Seen Within Target %", "SATS colours",
+			    "A&E Attendances" = "Bed Occupancy %", "Alert at 85%",
+			    "A&E Attendances" = "Left Without Being Seen %", "Proposed ≤2%",
+			    NOT ISBLANK(t) && t <> "", "Target " & t,
+			    "Set by MRH")
+			VAR d = [A&E Attendances MoM Change]
+			VAR chg = IF(NOT ISBLANK(d), IF(d > 0, "▲ ", IF(d < 0, "▼ ", "► ")) & FORMAT(ABS(d) * 1, "#,0") & "")
+			RETURN
+			    IF(isTrend,
+			        IF(ISBLANK(chg), "No previous month", chg & " vs last month"),
+			        IF(ISBLANK(chg), tgt, tgt & " · " & chg))
+		displayFolder: Card lines
+		lineageTag: 498d2532-ddce-48ef-8cc0-fc982c199834
+
+	measure 'A&E Attendances Change Colour' =
+			VAR d = [A&E Attendances MoM Change]
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "A&E Attendances")
+			VAR better = IF(dir = "lower is better", d < 0, d > 0)
+			RETURN IF(ISBLANK(d) || d = 0 || LEFT(dir, 5) = "trend", "#4B5563", IF(better, "#1F5A96", "#C2410C"))
+		displayFolder: Card lines
+		lineageTag: 7b44c4e7-8c0f-4f9d-9e5b-533b5c7e1750
+
+	measure 'Median Wait (min) MoM Change' =
+			-- Latest month in the selection that has data, minus the month before it
+			VAR lastYM = CALCULATE(MAX('bi dim_date'[year_month_sort]), 'bi fact_encounter')
+			VAR prevYM = IF(MOD(lastYM, 100) = 1, lastYM - 89, lastYM - 1)
+			VAR cur = CALCULATE([Median Wait (min)], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = lastYM)
+			VAR prev = CALCULATE([Median Wait (min)], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = prevYM)
+			RETURN IF(NOT ISBLANK(cur) && NOT ISBLANK(prev), cur - prev)
+		formatString: 0.000
+		displayFolder: Card lines
+		lineageTag: 2dc3d3bc-57ae-45cf-8599-a1e4d8d0b496
+
+	measure 'Median Wait (min) Card Line' =
+			VAR t = LOOKUPVALUE('KPI Targets'[Target], 'KPI Targets'[KPI], "Median Wait (min)")
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Median Wait (min)")
+			VAR isTrend = LEFT(dir, 5) = "trend"
+			VAR tgt = SWITCH(TRUE(),
+			    "Median Wait (min)" = "Seen Within Target %", "SATS colours",
+			    "Median Wait (min)" = "Bed Occupancy %", "Alert at 85%",
+			    "Median Wait (min)" = "Left Without Being Seen %", "Proposed ≤2%",
+			    NOT ISBLANK(t) && t <> "", "Target " & t,
+			    "Set by MRH")
+			VAR d = [Median Wait (min) MoM Change]
+			VAR chg = IF(NOT ISBLANK(d), IF(d > 0, "▲ ", IF(d < 0, "▼ ", "► ")) & FORMAT(ABS(d) * 1, "0.0") & " min")
+			RETURN
+			    IF(isTrend,
+			        IF(ISBLANK(chg), "No previous month", chg & " vs last month"),
+			        IF(ISBLANK(chg), tgt, tgt & " · " & chg))
+		displayFolder: Card lines
+		lineageTag: 65ff91f4-8baa-4fa8-bc39-473f82b40f26
+
+	measure 'Median Wait (min) Change Colour' =
+			VAR d = [Median Wait (min) MoM Change]
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Median Wait (min)")
+			VAR better = IF(dir = "lower is better", d < 0, d > 0)
+			RETURN IF(ISBLANK(d) || d = 0 || LEFT(dir, 5) = "trend", "#4B5563", IF(better, "#1F5A96", "#C2410C"))
+		displayFolder: Card lines
+		lineageTag: 77ed46f3-77e9-4985-8bad-4de4001fafb1
+
+	measure 'Seen Within Target % MoM Change' =
+			-- Latest month in the selection that has data, minus the month before it
+			VAR lastYM = CALCULATE(MAX('bi dim_date'[year_month_sort]), 'bi fact_encounter')
+			VAR prevYM = IF(MOD(lastYM, 100) = 1, lastYM - 89, lastYM - 1)
+			VAR cur = CALCULATE([Seen Within Target %], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = lastYM)
+			VAR prev = CALCULATE([Seen Within Target %], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = prevYM)
+			RETURN IF(NOT ISBLANK(cur) && NOT ISBLANK(prev), cur - prev)
+		formatString: 0.000
+		displayFolder: Card lines
+		lineageTag: e548be3e-21c0-4a34-abe2-fd4061029870
+
+	measure 'Seen Within Target % Card Line' =
+			VAR t = LOOKUPVALUE('KPI Targets'[Target], 'KPI Targets'[KPI], "Seen Within Target %")
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Seen Within Target %")
+			VAR isTrend = LEFT(dir, 5) = "trend"
+			VAR tgt = SWITCH(TRUE(),
+			    "Seen Within Target %" = "Seen Within Target %", "SATS colours",
+			    "Seen Within Target %" = "Bed Occupancy %", "Alert at 85%",
+			    "Seen Within Target %" = "Left Without Being Seen %", "Proposed ≤2%",
+			    NOT ISBLANK(t) && t <> "", "Target " & t,
+			    "Set by MRH")
+			VAR d = [Seen Within Target % MoM Change]
+			VAR chg = IF(NOT ISBLANK(d), IF(d > 0, "▲ ", IF(d < 0, "▼ ", "► ")) & FORMAT(ABS(d) * 100, "0.0") & " pts")
+			RETURN
+			    IF(isTrend,
+			        IF(ISBLANK(chg), "No previous month", chg & " vs last month"),
+			        IF(ISBLANK(chg), tgt, tgt & " · " & chg))
+		displayFolder: Card lines
+		lineageTag: 5f6f25db-7f48-4609-895c-e495a9f7b363
+
+	measure 'Seen Within Target % Change Colour' =
+			VAR d = [Seen Within Target % MoM Change]
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Seen Within Target %")
+			VAR better = IF(dir = "lower is better", d < 0, d > 0)
+			RETURN IF(ISBLANK(d) || d = 0 || LEFT(dir, 5) = "trend", "#4B5563", IF(better, "#1F5A96", "#C2410C"))
+		displayFolder: Card lines
+		lineageTag: dc867fe0-e05e-4774-848b-cff09344228e
+
+	measure 'Stay Over 6h % MoM Change' =
+			-- Latest month in the selection that has data, minus the month before it
+			VAR lastYM = CALCULATE(MAX('bi dim_date'[year_month_sort]), 'bi fact_encounter')
+			VAR prevYM = IF(MOD(lastYM, 100) = 1, lastYM - 89, lastYM - 1)
+			VAR cur = CALCULATE([Stay Over 6h %], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = lastYM)
+			VAR prev = CALCULATE([Stay Over 6h %], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = prevYM)
+			RETURN IF(NOT ISBLANK(cur) && NOT ISBLANK(prev), cur - prev)
+		formatString: 0.000
+		displayFolder: Card lines
+		lineageTag: 38d03f05-0e02-420f-846c-a9c76ea92660
+
+	measure 'Stay Over 6h % Card Line' =
+			VAR t = LOOKUPVALUE('KPI Targets'[Target], 'KPI Targets'[KPI], "Stay Over 6h %")
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Stay Over 6h %")
+			VAR isTrend = LEFT(dir, 5) = "trend"
+			VAR tgt = SWITCH(TRUE(),
+			    "Stay Over 6h %" = "Seen Within Target %", "SATS colours",
+			    "Stay Over 6h %" = "Bed Occupancy %", "Alert at 85%",
+			    "Stay Over 6h %" = "Left Without Being Seen %", "Proposed ≤2%",
+			    NOT ISBLANK(t) && t <> "", "Target " & t,
+			    "Set by MRH")
+			VAR d = [Stay Over 6h % MoM Change]
+			VAR chg = IF(NOT ISBLANK(d), IF(d > 0, "▲ ", IF(d < 0, "▼ ", "► ")) & FORMAT(ABS(d) * 100, "0.0") & " pts")
+			RETURN
+			    IF(isTrend,
+			        IF(ISBLANK(chg), "No previous month", chg & " vs last month"),
+			        IF(ISBLANK(chg), tgt, tgt & " · " & chg))
+		displayFolder: Card lines
+		lineageTag: 633de8b7-356a-4f47-abbb-9565cdb7f8d1
+
+	measure 'Stay Over 6h % Change Colour' =
+			VAR d = [Stay Over 6h % MoM Change]
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Stay Over 6h %")
+			VAR better = IF(dir = "lower is better", d < 0, d > 0)
+			RETURN IF(ISBLANK(d) || d = 0 || LEFT(dir, 5) = "trend", "#4B5563", IF(better, "#1F5A96", "#C2410C"))
+		displayFolder: Card lines
+		lineageTag: 3edd8034-63fe-47bb-99b0-843581f9f4fa
+
+	measure 'ALOS (days) MoM Change' =
+			-- Latest month in the selection that has data, minus the month before it
+			VAR lastYM = CALCULATE(MAX('bi dim_date'[year_month_sort]), 'bi fact_encounter')
+			VAR prevYM = IF(MOD(lastYM, 100) = 1, lastYM - 89, lastYM - 1)
+			VAR cur = CALCULATE([ALOS (days)], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = lastYM)
+			VAR prev = CALCULATE([ALOS (days)], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = prevYM)
+			RETURN IF(NOT ISBLANK(cur) && NOT ISBLANK(prev), cur - prev)
+		formatString: 0.000
+		displayFolder: Card lines
+		lineageTag: 771e973a-b8da-435d-bc91-046c8a443aa4
+
+	measure 'ALOS (days) Card Line' =
+			VAR t = LOOKUPVALUE('KPI Targets'[Target], 'KPI Targets'[KPI], "ALOS (days)")
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "ALOS (days)")
+			VAR isTrend = LEFT(dir, 5) = "trend"
+			VAR tgt = SWITCH(TRUE(),
+			    "ALOS (days)" = "Seen Within Target %", "SATS colours",
+			    "ALOS (days)" = "Bed Occupancy %", "Alert at 85%",
+			    "ALOS (days)" = "Left Without Being Seen %", "Proposed ≤2%",
+			    NOT ISBLANK(t) && t <> "", "Target " & t,
+			    "Set by MRH")
+			VAR d = [ALOS (days) MoM Change]
+			VAR chg = IF(NOT ISBLANK(d), IF(d > 0, "▲ ", IF(d < 0, "▼ ", "► ")) & FORMAT(ABS(d) * 1, "0.0") & " days")
+			RETURN
+			    IF(isTrend,
+			        IF(ISBLANK(chg), "No previous month", chg & " vs last month"),
+			        IF(ISBLANK(chg), tgt, tgt & " · " & chg))
+		displayFolder: Card lines
+		lineageTag: 98a69ce6-31f0-424e-83a1-7a0630b5f4f6
+
+	measure 'ALOS (days) Change Colour' =
+			VAR d = [ALOS (days) MoM Change]
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "ALOS (days)")
+			VAR better = IF(dir = "lower is better", d < 0, d > 0)
+			RETURN IF(ISBLANK(d) || d = 0 || LEFT(dir, 5) = "trend", "#4B5563", IF(better, "#1F5A96", "#C2410C"))
+		displayFolder: Card lines
+		lineageTag: 9d704961-b338-404d-b38a-40e6e38b60a9
+
+	measure 'Readmission % MoM Change' =
+			-- Latest month in the selection that has data, minus the month before it
+			VAR lastYM = CALCULATE(MAX('bi dim_date'[year_month_sort]), 'bi fact_encounter')
+			VAR prevYM = IF(MOD(lastYM, 100) = 1, lastYM - 89, lastYM - 1)
+			VAR cur = CALCULATE([Readmission %], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = lastYM)
+			VAR prev = CALCULATE([Readmission %], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = prevYM)
+			RETURN IF(NOT ISBLANK(cur) && NOT ISBLANK(prev), cur - prev)
+		formatString: 0.000
+		displayFolder: Card lines
+		lineageTag: b1a26e75-a402-48ae-a1c6-4450317b09e0
+
+	measure 'Readmission % Card Line' =
+			VAR t = LOOKUPVALUE('KPI Targets'[Target], 'KPI Targets'[KPI], "Readmission %")
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Readmission %")
+			VAR isTrend = LEFT(dir, 5) = "trend"
+			VAR tgt = SWITCH(TRUE(),
+			    "Readmission %" = "Seen Within Target %", "SATS colours",
+			    "Readmission %" = "Bed Occupancy %", "Alert at 85%",
+			    "Readmission %" = "Left Without Being Seen %", "Proposed ≤2%",
+			    NOT ISBLANK(t) && t <> "", "Target " & t,
+			    "Set by MRH")
+			VAR d = [Readmission % MoM Change]
+			VAR chg = IF(NOT ISBLANK(d), IF(d > 0, "▲ ", IF(d < 0, "▼ ", "► ")) & FORMAT(ABS(d) * 100, "0.0") & " pts")
+			RETURN
+			    IF(isTrend,
+			        IF(ISBLANK(chg), "No previous month", chg & " vs last month"),
+			        IF(ISBLANK(chg), tgt, tgt & " · " & chg))
+		displayFolder: Card lines
+		lineageTag: 0979cb57-11ef-444c-a127-79ada9b2451e
+
+	measure 'Readmission % Change Colour' =
+			VAR d = [Readmission % MoM Change]
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Readmission %")
+			VAR better = IF(dir = "lower is better", d < 0, d > 0)
+			RETURN IF(ISBLANK(d) || d = 0 || LEFT(dir, 5) = "trend", "#4B5563", IF(better, "#1F5A96", "#C2410C"))
+		displayFolder: Card lines
+		lineageTag: 53cb6b54-4083-4b19-9ac0-9bcffbca96bb
+
+	measure 'Mortality % MoM Change' =
+			-- Latest month in the selection that has data, minus the month before it
+			VAR lastYM = CALCULATE(MAX('bi dim_date'[year_month_sort]), 'bi fact_encounter')
+			VAR prevYM = IF(MOD(lastYM, 100) = 1, lastYM - 89, lastYM - 1)
+			VAR cur = CALCULATE([Mortality %], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = lastYM)
+			VAR prev = CALCULATE([Mortality %], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = prevYM)
+			RETURN IF(NOT ISBLANK(cur) && NOT ISBLANK(prev), cur - prev)
+		formatString: 0.000
+		displayFolder: Card lines
+		lineageTag: cbec4b9a-030e-472e-bd58-bbc1ed1e4242
+
+	measure 'Mortality % Card Line' =
+			VAR t = LOOKUPVALUE('KPI Targets'[Target], 'KPI Targets'[KPI], "Mortality %")
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Mortality %")
+			VAR isTrend = LEFT(dir, 5) = "trend"
+			VAR tgt = SWITCH(TRUE(),
+			    "Mortality %" = "Seen Within Target %", "SATS colours",
+			    "Mortality %" = "Bed Occupancy %", "Alert at 85%",
+			    "Mortality %" = "Left Without Being Seen %", "Proposed ≤2%",
+			    NOT ISBLANK(t) && t <> "", "Target " & t,
+			    "Set by MRH")
+			VAR d = [Mortality % MoM Change]
+			VAR chg = IF(NOT ISBLANK(d), IF(d > 0, "▲ ", IF(d < 0, "▼ ", "► ")) & FORMAT(ABS(d) * 100, "0.0") & " pts")
+			RETURN
+			    IF(isTrend,
+			        IF(ISBLANK(chg), "No previous month", chg & " vs last month"),
+			        IF(ISBLANK(chg), tgt, tgt & " · " & chg))
+		displayFolder: Card lines
+		lineageTag: e367082a-3cfa-473a-abcb-4070ccfbf992
+
+	measure 'Mortality % Change Colour' =
+			VAR d = [Mortality % MoM Change]
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Mortality %")
+			VAR better = IF(dir = "lower is better", d < 0, d > 0)
+			RETURN IF(ISBLANK(d) || d = 0 || LEFT(dir, 5) = "trend", "#4B5563", IF(better, "#1F5A96", "#C2410C"))
+		displayFolder: Card lines
+		lineageTag: c0457749-a8ad-4f04-9474-064809c807ac
+
+	measure 'Shifts Over Safe Ratio % MoM Change' =
+			-- Latest month in the selection that has data, minus the month before it
+			VAR lastYM = CALCULATE(MAX('bi dim_date'[year_month_sort]), 'bi fact_staffing')
+			VAR prevYM = IF(MOD(lastYM, 100) = 1, lastYM - 89, lastYM - 1)
+			VAR cur = CALCULATE([Shifts Over Safe Ratio %], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = lastYM)
+			VAR prev = CALCULATE([Shifts Over Safe Ratio %], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = prevYM)
+			RETURN IF(NOT ISBLANK(cur) && NOT ISBLANK(prev), cur - prev)
+		formatString: 0.000
+		displayFolder: Card lines
+		lineageTag: a30c50ca-083b-4ce9-b79a-fdb39703e6bf
+
+	measure 'Shifts Over Safe Ratio % Card Line' =
+			VAR t = LOOKUPVALUE('KPI Targets'[Target], 'KPI Targets'[KPI], "Shifts Over Safe Ratio %")
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Shifts Over Safe Ratio %")
+			VAR isTrend = LEFT(dir, 5) = "trend"
+			VAR tgt = SWITCH(TRUE(),
+			    "Shifts Over Safe Ratio %" = "Seen Within Target %", "SATS colours",
+			    "Shifts Over Safe Ratio %" = "Bed Occupancy %", "Alert at 85%",
+			    "Shifts Over Safe Ratio %" = "Left Without Being Seen %", "Proposed ≤2%",
+			    NOT ISBLANK(t) && t <> "", "Target " & t,
+			    "Set by MRH")
+			VAR d = [Shifts Over Safe Ratio % MoM Change]
+			VAR chg = IF(NOT ISBLANK(d), IF(d > 0, "▲ ", IF(d < 0, "▼ ", "► ")) & FORMAT(ABS(d) * 100, "0.0") & " pts")
+			RETURN
+			    IF(isTrend,
+			        IF(ISBLANK(chg), "No previous month", chg & " vs last month"),
+			        IF(ISBLANK(chg), tgt, tgt & " · " & chg))
+		displayFolder: Card lines
+		lineageTag: bc9217a6-a00d-422f-a46b-d70738cdfe93
+
+	measure 'Shifts Over Safe Ratio % Change Colour' =
+			VAR d = [Shifts Over Safe Ratio % MoM Change]
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Shifts Over Safe Ratio %")
+			VAR better = IF(dir = "lower is better", d < 0, d > 0)
+			RETURN IF(ISBLANK(d) || d = 0 || LEFT(dir, 5) = "trend", "#4B5563", IF(better, "#1F5A96", "#C2410C"))
+		displayFolder: Card lines
+		lineageTag: 997065ed-df71-4b5e-9ce6-806ac58438c8
+
+	measure 'Nurses Needed per Shift MoM Change' =
+			-- Latest month in the selection that has data, minus the month before it
+			VAR lastYM = CALCULATE(MAX('bi dim_date'[year_month_sort]), 'bi fact_staffing')
+			VAR prevYM = IF(MOD(lastYM, 100) = 1, lastYM - 89, lastYM - 1)
+			VAR cur = CALCULATE([Nurses Needed per Shift], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = lastYM)
+			VAR prev = CALCULATE([Nurses Needed per Shift], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = prevYM)
+			RETURN IF(NOT ISBLANK(cur) && NOT ISBLANK(prev), cur - prev)
+		formatString: 0.000
+		displayFolder: Card lines
+		lineageTag: 1ebe4375-3b0b-4f11-9760-d7a96ca1eebd
+
+	measure 'Nurses Needed per Shift Card Line' =
+			VAR t = LOOKUPVALUE('KPI Targets'[Target], 'KPI Targets'[KPI], "Nurses Needed per Shift")
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Nurses Needed per Shift")
+			VAR isTrend = LEFT(dir, 5) = "trend"
+			VAR tgt = SWITCH(TRUE(),
+			    "Nurses Needed per Shift" = "Seen Within Target %", "SATS colours",
+			    "Nurses Needed per Shift" = "Bed Occupancy %", "Alert at 85%",
+			    "Nurses Needed per Shift" = "Left Without Being Seen %", "Proposed ≤2%",
+			    NOT ISBLANK(t) && t <> "", "Target " & t,
+			    "Set by MRH")
+			VAR d = [Nurses Needed per Shift MoM Change]
+			VAR chg = IF(NOT ISBLANK(d), IF(d > 0, "▲ ", IF(d < 0, "▼ ", "► ")) & FORMAT(ABS(d) * 1, "0.0") & "")
+			RETURN
+			    IF(isTrend,
+			        IF(ISBLANK(chg), "No previous month", chg & " vs last month"),
+			        IF(ISBLANK(chg), tgt, tgt & " · " & chg))
+		displayFolder: Card lines
+		lineageTag: 84a175ec-aa17-4d81-99ab-84282ebb79a3
+
+	measure 'Nurses Needed per Shift Change Colour' =
+			VAR d = [Nurses Needed per Shift MoM Change]
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Nurses Needed per Shift")
+			VAR better = IF(dir = "lower is better", d < 0, d > 0)
+			RETURN IF(ISBLANK(d) || d = 0 || LEFT(dir, 5) = "trend", "#4B5563", IF(better, "#1F5A96", "#C2410C"))
+		displayFolder: Card lines
+		lineageTag: c6941d08-4ff1-4f9e-886c-eab6e2707833
+
+	measure 'Nurses Short per Shift MoM Change' =
+			-- Latest month in the selection that has data, minus the month before it
+			VAR lastYM = CALCULATE(MAX('bi dim_date'[year_month_sort]), 'bi fact_staffing')
+			VAR prevYM = IF(MOD(lastYM, 100) = 1, lastYM - 89, lastYM - 1)
+			VAR cur = CALCULATE([Nurses Short per Shift], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = lastYM)
+			VAR prev = CALCULATE([Nurses Short per Shift], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = prevYM)
+			RETURN IF(NOT ISBLANK(cur) && NOT ISBLANK(prev), cur - prev)
+		formatString: 0.000
+		displayFolder: Card lines
+		lineageTag: 653b42fd-f1d6-4b4d-845c-ba6ab34d1571
+
+	measure 'Nurses Short per Shift Card Line' =
+			VAR t = LOOKUPVALUE('KPI Targets'[Target], 'KPI Targets'[KPI], "Nurses Short per Shift")
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Nurses Short per Shift")
+			VAR isTrend = LEFT(dir, 5) = "trend"
+			VAR tgt = SWITCH(TRUE(),
+			    "Nurses Short per Shift" = "Seen Within Target %", "SATS colours",
+			    "Nurses Short per Shift" = "Bed Occupancy %", "Alert at 85%",
+			    "Nurses Short per Shift" = "Left Without Being Seen %", "Proposed ≤2%",
+			    NOT ISBLANK(t) && t <> "", "Target " & t,
+			    "Set by MRH")
+			VAR d = [Nurses Short per Shift MoM Change]
+			VAR chg = IF(NOT ISBLANK(d), IF(d > 0, "▲ ", IF(d < 0, "▼ ", "► ")) & FORMAT(ABS(d) * 1, "0.0") & "")
+			RETURN
+			    IF(isTrend,
+			        IF(ISBLANK(chg), "No previous month", chg & " vs last month"),
+			        IF(ISBLANK(chg), tgt, tgt & " · " & chg))
+		displayFolder: Card lines
+		lineageTag: e3e2df83-3148-4dbd-8270-c219348bf6a8
+
+	measure 'Nurses Short per Shift Change Colour' =
+			VAR d = [Nurses Short per Shift MoM Change]
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Nurses Short per Shift")
+			VAR better = IF(dir = "lower is better", d < 0, d > 0)
+			RETURN IF(ISBLANK(d) || d = 0 || LEFT(dir, 5) = "trend", "#4B5563", IF(better, "#1F5A96", "#C2410C"))
+		displayFolder: Card lines
+		lineageTag: f03f9757-d714-4abd-b2f0-3d11a6cf22a3
+
+	measure 'Overtime Hours MoM Change' =
+			-- Latest month in the selection that has data, minus the month before it
+			VAR lastYM = CALCULATE(MAX('bi dim_date'[year_month_sort]), 'bi fact_staffing')
+			VAR prevYM = IF(MOD(lastYM, 100) = 1, lastYM - 89, lastYM - 1)
+			VAR cur = CALCULATE([Overtime Hours], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = lastYM)
+			VAR prev = CALCULATE([Overtime Hours], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = prevYM)
+			RETURN IF(NOT ISBLANK(cur) && NOT ISBLANK(prev), cur - prev)
+		formatString: 0.000
+		displayFolder: Card lines
+		lineageTag: f3612498-f64a-4787-b3d4-ab1d069583c5
+
+	measure 'Overtime Hours Card Line' =
+			VAR t = LOOKUPVALUE('KPI Targets'[Target], 'KPI Targets'[KPI], "Overtime Hours")
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Overtime Hours")
+			VAR isTrend = LEFT(dir, 5) = "trend"
+			VAR tgt = SWITCH(TRUE(),
+			    "Overtime Hours" = "Seen Within Target %", "SATS colours",
+			    "Overtime Hours" = "Bed Occupancy %", "Alert at 85%",
+			    "Overtime Hours" = "Left Without Being Seen %", "Proposed ≤2%",
+			    NOT ISBLANK(t) && t <> "", "Target " & t,
+			    "Set by MRH")
+			VAR d = [Overtime Hours MoM Change]
+			VAR chg = IF(NOT ISBLANK(d), IF(d > 0, "▲ ", IF(d < 0, "▼ ", "► ")) & FORMAT(ABS(d) * 1, "#,0") & " h")
+			RETURN
+			    IF(isTrend,
+			        IF(ISBLANK(chg), "No previous month", chg & " vs last month"),
+			        IF(ISBLANK(chg), tgt, tgt & " · " & chg))
+		displayFolder: Card lines
+		lineageTag: b39cee32-9ad5-453c-a937-3dc75c8e9046
+
+	measure 'Overtime Hours Change Colour' =
+			VAR d = [Overtime Hours MoM Change]
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Overtime Hours")
+			VAR better = IF(dir = "lower is better", d < 0, d > 0)
+			RETURN IF(ISBLANK(d) || d = 0 || LEFT(dir, 5) = "trend", "#4B5563", IF(better, "#1F5A96", "#C2410C"))
+		displayFolder: Card lines
+		lineageTag: 6f8377f8-202c-46c3-b154-d76cf44f8ecb
+
+	measure 'Overtime per Shift (h) MoM Change' =
+			-- Latest month in the selection that has data, minus the month before it
+			VAR lastYM = CALCULATE(MAX('bi dim_date'[year_month_sort]), 'bi fact_staffing')
+			VAR prevYM = IF(MOD(lastYM, 100) = 1, lastYM - 89, lastYM - 1)
+			VAR cur = CALCULATE([Overtime per Shift (h)], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = lastYM)
+			VAR prev = CALCULATE([Overtime per Shift (h)], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = prevYM)
+			RETURN IF(NOT ISBLANK(cur) && NOT ISBLANK(prev), cur - prev)
+		formatString: 0.000
+		displayFolder: Card lines
+		lineageTag: 992f6b26-2cd1-4238-a2b1-10106eaf8047
+
+	measure 'Overtime per Shift (h) Card Line' =
+			VAR t = LOOKUPVALUE('KPI Targets'[Target], 'KPI Targets'[KPI], "Overtime per Shift (h)")
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Overtime per Shift (h)")
+			VAR isTrend = LEFT(dir, 5) = "trend"
+			VAR tgt = SWITCH(TRUE(),
+			    "Overtime per Shift (h)" = "Seen Within Target %", "SATS colours",
+			    "Overtime per Shift (h)" = "Bed Occupancy %", "Alert at 85%",
+			    "Overtime per Shift (h)" = "Left Without Being Seen %", "Proposed ≤2%",
+			    NOT ISBLANK(t) && t <> "", "Target " & t,
+			    "Set by MRH")
+			VAR d = [Overtime per Shift (h) MoM Change]
+			VAR chg = IF(NOT ISBLANK(d), IF(d > 0, "▲ ", IF(d < 0, "▼ ", "► ")) & FORMAT(ABS(d) * 1, "0.0") & " h")
+			RETURN
+			    IF(isTrend,
+			        IF(ISBLANK(chg), "No previous month", chg & " vs last month"),
+			        IF(ISBLANK(chg), tgt, tgt & " · " & chg))
+		displayFolder: Card lines
+		lineageTag: 193666a7-1909-469a-9787-f4b7b7074fba
+
+	measure 'Overtime per Shift (h) Change Colour' =
+			VAR d = [Overtime per Shift (h) MoM Change]
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Overtime per Shift (h)")
+			VAR better = IF(dir = "lower is better", d < 0, d > 0)
+			RETURN IF(ISBLANK(d) || d = 0 || LEFT(dir, 5) = "trend", "#4B5563", IF(better, "#1F5A96", "#C2410C"))
+		displayFolder: Card lines
+		lineageTag: 972309aa-3f85-4022-8255-5fec43b1d412
+
+	measure 'Doctors per Shift MoM Change' =
+			-- Latest month in the selection that has data, minus the month before it
+			VAR lastYM = CALCULATE(MAX('bi dim_date'[year_month_sort]), 'bi fact_staffing')
+			VAR prevYM = IF(MOD(lastYM, 100) = 1, lastYM - 89, lastYM - 1)
+			VAR cur = CALCULATE([Doctors per Shift], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = lastYM)
+			VAR prev = CALCULATE([Doctors per Shift], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = prevYM)
+			RETURN IF(NOT ISBLANK(cur) && NOT ISBLANK(prev), cur - prev)
+		formatString: 0.000
+		displayFolder: Card lines
+		lineageTag: 823cbc09-38d2-4ddf-9a3d-f6e0663bc310
+
+	measure 'Doctors per Shift Card Line' =
+			VAR t = LOOKUPVALUE('KPI Targets'[Target], 'KPI Targets'[KPI], "Doctors per Shift")
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Doctors per Shift")
+			VAR isTrend = LEFT(dir, 5) = "trend"
+			VAR tgt = SWITCH(TRUE(),
+			    "Doctors per Shift" = "Seen Within Target %", "SATS colours",
+			    "Doctors per Shift" = "Bed Occupancy %", "Alert at 85%",
+			    "Doctors per Shift" = "Left Without Being Seen %", "Proposed ≤2%",
+			    NOT ISBLANK(t) && t <> "", "Target " & t,
+			    "Set by MRH")
+			VAR d = [Doctors per Shift MoM Change]
+			VAR chg = IF(NOT ISBLANK(d), IF(d > 0, "▲ ", IF(d < 0, "▼ ", "► ")) & FORMAT(ABS(d) * 1, "0.0") & "")
+			RETURN
+			    IF(isTrend,
+			        IF(ISBLANK(chg), "No previous month", chg & " vs last month"),
+			        IF(ISBLANK(chg), tgt, tgt & " · " & chg))
+		displayFolder: Card lines
+		lineageTag: d5da4944-4ecf-40e6-b463-7cf4b264f166
+
+	measure 'Doctors per Shift Change Colour' =
+			VAR d = [Doctors per Shift MoM Change]
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Doctors per Shift")
+			VAR better = IF(dir = "lower is better", d < 0, d > 0)
+			RETURN IF(ISBLANK(d) || d = 0 || LEFT(dir, 5) = "trend", "#4B5563", IF(better, "#1F5A96", "#C2410C"))
+		displayFolder: Card lines
+		lineageTag: df2afa72-7eb6-4ac1-9108-530471ed4e03
+
+	measure 'Action Capacity' =
+			VAR wards = FILTER(ADDCOLUMNS(VALUES('bi dim_department'[department_name]), "@occ", [Bed Occupancy %]), [@occ] > 1)
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK([Bed Occupancy %]), "No bed data for this selection",
+			        ISEMPTY(wards), "✓ No ward over capacity",
+			        "⚠ Over capacity: " & CONCATENATEX(wards, SUBSTITUTE(SUBSTITUTE('bi dim_department'[department_name], " Ward", ""), "Intensive Care Unit", "ICU") & " " & FORMAT([@occ], "0.0%"), ", ", [@occ], DESC))
+		displayFolder: Needs action
+		lineageTag: 929c9924-0fe8-46da-9b85-684ff4fe0d3c
+
+	measure 'Action Nurse Ratio' =
+			VAR p = [Shifts Over Safe Ratio %]
+			VAR w = FILTER(ADDCOLUMNS(VALUES('bi dim_department'[department_name]), "@p", [Shifts Over Safe Ratio %]), [@p] > 0)
+			VAR worst = TOPN(1, w, [@p], DESC)
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(p), "No ward staffing data for this selection",
+			        p = 0, "✓ Nurse ratio safe on all ward-shifts",
+			        "⚠ Nurse ratio breached on " & FORMAT(p, "0.0%") & " of ward-shifts. Worst: " & CONCATENATEX(worst, SUBSTITUTE(SUBSTITUTE('bi dim_department'[department_name], " Ward", ""), "Intensive Care Unit", "ICU"), ", "))
+		displayFolder: Needs action
+		lineageTag: e2151281-9975-4792-90f7-1942d035c7dc
+
+	measure 'Action Triage' =
+			VAR cats = FILTER(ADDCOLUMNS(VALUES('bi dim_triage_category'[Triage colour]), "@p", [Seen Within Target %]), NOT ISBLANK([@p]))
+			VAR worst = TOPN(1, cats, [@p], ASC)
+			VAR p = MINX(worst, [@p])
+			RETURN
+			    SWITCH(TRUE(),
+			        ISEMPTY(cats), "No A&E waits for this selection",
+			        p >= 1, "✓ All triage categories seen within target",
+			        "⚠ Worst triage category: " & CONCATENATEX(worst, 'bi dim_triage_category'[Triage colour], ", ")
+			            & ", " & FORMAT(p, "0.0%") & " seen within target")
+		displayFolder: Needs action
+		lineageTag: 3b406c9f-8478-42d0-a7b9-6dc6f245ab78
+
+	measure 'Bed Occupancy % (last 12 months)' =
+			-- Heatmap: only the latest 12 months of the selection, so the matrix never needs a scrollbar
+			VAR lastM = CALCULATE(MAX('bi dim_date'[month_start]), ALLSELECTED('bi dim_date'), ALLSELECTED('bi dim_department'), 'bi fact_daily_activity')
+			VAR cur = MAX('bi dim_date'[month_start])
+			RETURN IF(cur > EDATE(lastM, -12) && cur <= lastM, [Bed Occupancy %])
+		formatString: 0.0%
+		displayFolder: Capacity and flow
+		lineageTag: 0bdc4392-2241-4c69-a5d7-789fbae587b9
+
+	measure 'Bed Occupancy Cell' =
+			VAR o = [Bed Occupancy % (last 12 months)]
+			RETURN IF(NOT ISBLANK(o), FORMAT(o, "0.0%") & IF(o > 1, " ⚠", ""))
+		displayFolder: Capacity and flow
+		lineageTag: 512f3044-fc2e-45b3-b595-ceeb081d212e
+
+	measure 'Bed Occupancy Cell Colour' =
+			-- blue below the 85% alert threshold, light 85-100%, orange above 100% capacity
+			VAR o = [Bed Occupancy % (last 12 months)]
+			RETURN SWITCH(TRUE(), ISBLANK(o), BLANK(), o > 1, "#F6B98A", o >= 0.85, "#F3F4F6", "#BCD3EA")
+		displayFolder: Capacity and flow
+		lineageTag: ea3edfd4-16a9-4e45-bbb7-448bba9029c0
+
+	measure 'Admissions (complete weeks)' =
+			-- Weekly chart: leave out partial weeks at the start and end of the data
+			VAR days = CALCULATE(DISTINCTCOUNT('bi fact_daily_activity'[date_key]))
+			RETURN IF(days = 7, [Admissions])
+		formatString: #,0
+		displayFolder: Capacity and flow
+		lineageTag: 65b99f2a-9fbf-47f4-b262-0bafacab0d17
+
+	measure 'Left Without Being Seen %' =
+			DIVIDE(
+			    CALCULATE(COUNTROWS('bi fact_encounter'), 'bi fact_encounter'[encounter_type] = "AE", 'bi dim_disposition'[disposition] = "left_without_being_seen"),
+			    [AE Attendances])
+		formatString: 0.0%
+		displayFolder: Quality and waiting
+		lineageTag: 85e13e8b-6cc7-429b-9cac-2d6f78ef26eb
+
+	measure 'Readmission % (trend)' =
+			-- Trend line: leave out the first month of data, whose 30-day look-back is incomplete
+			VAR firstKey = CALCULATE(MIN('bi fact_encounter'[start_date_key]), REMOVEFILTERS('bi dim_date'), 'bi fact_encounter'[encounter_type] = "IP", 'bi fact_encounter'[is_carry_over] = FALSE())
+			VAR firstM = LOOKUPVALUE('bi dim_date'[month_start], 'bi dim_date'[date_key], firstKey)
+			RETURN IF(NOT ISBLANK(firstM) && MIN('bi dim_date'[month_start]) > firstM, [Readmission %])
+		formatString: 0.0%
+		displayFolder: Quality and waiting
+		lineageTag: e77027e8-2fdf-4deb-bc40-59708e40fe47
+
+	measure 'Patients per Nurse Cell Colour' =
+			VAR p = [Patients per Nurse]
+			VAR lim = IF(SELECTEDVALUE('bi dim_department'[department_code]) = "ICU", 3, 30)
+			RETURN IF(NOT ISBLANK(p) && p > lim, "#F6B98A", "#FFFFFF")
+		displayFolder: Staffing
+		lineageTag: cdae6b9d-3354-4bd6-996b-5388e072ddf4
+
+	measure 'What-if Line' =
+			VAR n = [Extra Nurses Value]
+			RETURN "+" & n & " nurse" & IF(n = 1, "", "s") & " per shift"
+		displayFolder: Staffing
+		lineageTag: 9261e972-34ea-44e2-9993-6ced1e7879c7
+
+	measure 'Left Without Being Seen % MoM Change' =
+			-- Latest month in the selection that has data, minus the month before it
+			VAR lastYM = CALCULATE(MAX('bi dim_date'[year_month_sort]), 'bi fact_encounter')
+			VAR prevYM = IF(MOD(lastYM, 100) = 1, lastYM - 89, lastYM - 1)
+			VAR cur = CALCULATE([Left Without Being Seen %], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = lastYM)
+			VAR prev = CALCULATE([Left Without Being Seen %], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = prevYM)
+			RETURN IF(NOT ISBLANK(cur) && NOT ISBLANK(prev), cur - prev)
+		formatString: 0.000
+		displayFolder: Card lines
+		lineageTag: 25b57dbe-0884-4e98-bef2-fcfc1eb537aa
+
+	measure 'Left Without Being Seen % Card Line' =
+			VAR t = LOOKUPVALUE('KPI Targets'[Target], 'KPI Targets'[KPI], "Left Without Being Seen %")
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Left Without Being Seen %")
+			VAR isTrend = LEFT(dir, 5) = "trend"
+			VAR tgt = SWITCH(TRUE(),
+			    "Left Without Being Seen %" = "Seen Within Target %", "SATS colours",
+			    "Left Without Being Seen %" = "Bed Occupancy %", "Alert at 85%",
+			    "Left Without Being Seen %" = "Left Without Being Seen %", "Proposed ≤2%",
+			    NOT ISBLANK(t) && t <> "", "Target " & t,
+			    "Set by MRH")
+			VAR d = [Left Without Being Seen % MoM Change]
+			VAR chg = IF(NOT ISBLANK(d), IF(d > 0, "▲ ", IF(d < 0, "▼ ", "► ")) & FORMAT(ABS(d) * 100, "0.0") & " pts")
+			RETURN
+			    IF(isTrend,
+			        IF(ISBLANK(chg), "No previous month", chg & " vs last month"),
+			        IF(ISBLANK(chg), tgt, tgt & " · " & chg))
+		displayFolder: Card lines
+		lineageTag: 07d1562c-16ba-4327-ad55-30f3bc64718f
+
+	measure 'Left Without Being Seen % Change Colour' =
+			VAR d = [Left Without Being Seen % MoM Change]
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Left Without Being Seen %")
+			VAR better = IF(dir = "lower is better", d < 0, d > 0)
+			RETURN IF(ISBLANK(d) || d = 0 || LEFT(dir, 5) = "trend", "#4B5563", IF(better, "#1F5A96", "#C2410C"))
+		displayFolder: Card lines
+		lineageTag: 926f08b2-eb69-474b-adef-53b5f9b42b5a
+
+	measure 'Patients per Nurse MoM Change' =
+			-- Latest month in the selection that has data, minus the month before it
+			VAR lastYM = CALCULATE(MAX('bi dim_date'[year_month_sort]), 'bi fact_staffing')
+			VAR prevYM = IF(MOD(lastYM, 100) = 1, lastYM - 89, lastYM - 1)
+			VAR cur = CALCULATE([Patients per Nurse], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = lastYM)
+			VAR prev = CALCULATE([Patients per Nurse], REMOVEFILTERS('bi dim_date'), 'bi dim_date'[year_month_sort] = prevYM)
+			RETURN IF(NOT ISBLANK(cur) && NOT ISBLANK(prev), cur - prev)
+		formatString: 0.000
+		displayFolder: Card lines
+		lineageTag: 678845ed-8ef4-4ab0-b8ef-0cf1ca3ad08a
+
+	measure 'Patients per Nurse Card Line' =
+			VAR t = LOOKUPVALUE('KPI Targets'[Target], 'KPI Targets'[KPI], "Patients per Nurse")
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Patients per Nurse")
+			VAR isTrend = LEFT(dir, 5) = "trend"
+			VAR tgt = SWITCH(TRUE(),
+			    "Patients per Nurse" = "Seen Within Target %", "SATS colours",
+			    "Patients per Nurse" = "Bed Occupancy %", "Alert at 85%",
+			    "Patients per Nurse" = "Left Without Being Seen %", "Proposed ≤2%",
+			    NOT ISBLANK(t) && t <> "", "Target " & t,
+			    "Set by MRH")
+			VAR d = [Patients per Nurse MoM Change]
+			VAR chg = IF(NOT ISBLANK(d), IF(d > 0, "▲ ", IF(d < 0, "▼ ", "► ")) & FORMAT(ABS(d) * 1, "0.0") & "")
+			RETURN
+			    IF(isTrend,
+			        IF(ISBLANK(chg), "No previous month", chg & " vs last month"),
+			        IF(ISBLANK(chg), tgt, tgt & " · " & chg))
+		displayFolder: Card lines
+		lineageTag: 6dd4a43e-8a3e-4e04-afc7-3b2a327f8447
+
+	measure 'Patients per Nurse Change Colour' =
+			VAR d = [Patients per Nurse MoM Change]
+			VAR dir = LOOKUPVALUE('KPI Targets'[Direction], 'KPI Targets'[KPI], "Patients per Nurse")
+			VAR better = IF(dir = "lower is better", d < 0, d > 0)
+			RETURN IF(ISBLANK(d) || d = 0 || LEFT(dir, 5) = "trend", "#4B5563", IF(better, "#1F5A96", "#C2410C"))
+		displayFolder: Card lines
+		lineageTag: b8cf2dae-fcb7-45f9-b144-9fb3f8738779
+
+	measure 'Seen Within Target Cell' =
+			-- Heatmap cell text (whole percent so 24 hour columns fit without a scrollbar)
+			VAR p = [Seen Within Target % (cell)]
+			RETURN IF(NOT ISBLANK(p), FORMAT(p, "0%"))
+		displayFolder: Quality and waiting
+		lineageTag: c5a31820-d077-498a-8cdc-03f95f3795d7
+
+	measure 'DQ Rows Affected (chart)' = VAR x = [DQ Rows Affected] RETURN IF(x > 0, x)
+		formatString: #,0
+		displayFolder: Data quality
+		lineageTag: 151401c7-35d2-43c3-bc74-d214425b7c58
+
+	measure 'Last Refresh Date' =
+			VAR t = CALCULATE(MAX('bi etl_run_log'[started_at]), REMOVEFILTERS('bi etl_run_log'), 'bi etl_run_log'[step] IN {"load dim_date", "load dim_department", "load fact_encounter", "load fact_daily_activity", "load fact_staffing"})
+			RETURN IF(ISBLANK(t), "Not logged", FORMAT(t, "d mmm yyyy"))
+		displayFolder: Data quality
+		lineageTag: 856d6c45-8f8f-4e5e-bd52-66779776931e
+
+	measure 'Last Refresh Time Line' =
+			VAR t = CALCULATE(MAX('bi etl_run_log'[started_at]), REMOVEFILTERS('bi etl_run_log'), 'bi etl_run_log'[step] IN {"load dim_date", "load dim_department", "load fact_encounter", "load fact_daily_activity", "load fact_staffing"})
+			RETURN IF(ISBLANK(t), "No pipeline run logged", "at " & FORMAT(t, "hh:nn") & " (latest pipeline run)")
+		displayFolder: Data quality
+		lineageTag: d10b26d1-b603-4f95-a5eb-96ee9a9f979e
+
+	measure 'Latest Run Line' = "in the latest pipeline run"
+		displayFolder: Data quality
+		lineageTag: fb755696-ca5d-48c7-b45f-bbdb1dfeff82
+
+	measure 'Selected Ward' = SELECTEDVALUE('bi dim_department'[department_name], "All wards")
+		displayFolder: Ward profile
+		lineageTag: 6be7f007-9cb5-4392-83db-5d51d8df2d6e
+
+	measure 'A&E Attendances' = [AE Attendances]
+		formatString: #,0
+		displayFolder: Quality and waiting
+		lineageTag: 9546004c-7603-4175-a1f2-d0c81172546f
+
+	measure 'A&E Attendances (complete weeks)' =
+			-- Weekly chart: leave out partial weeks at the start and end of the data
+			VAR days = CALCULATE(DISTINCTCOUNT('bi fact_encounter'[start_date_key]), REMOVEFILTERS('bi dim_department'))
+			RETURN IF(days = 7, [AE Attendances])
+		formatString: #,0
+		displayFolder: Quality and waiting
+		lineageTag: f26e7ba6-b8d2-4469-b692-f04c45232ffb
+
+	measure 'Seen Within Target % (cell)' =
+			-- Like Seen Within Target %, but 0% (not blank) when patients were seen and none within target, e.g. red triage
+			VAR den = CALCULATE(COUNTROWS('bi fact_encounter'), 'bi fact_encounter'[encounter_type] = "AE", NOT ISBLANK('bi fact_encounter'[Within Target]))
+			VAR num = CALCULATE(COUNTROWS('bi fact_encounter'), 'bi fact_encounter'[encounter_type] = "AE", 'bi fact_encounter'[Within Target] = TRUE())
+			RETURN IF(den > 0, DIVIDE(num + 0, den))
+		formatString: 0.0%
+		displayFolder: Quality and waiting
+		lineageTag: 38b0685f-e99b-4e02-b683-4e67f8677f94
+
+	column Column1
+		dataType: string
+		isHidden
+		lineageTag: 2bbdb1c9-8505-4d99-8317-f71870251d50
+		summarizeBy: none
+		sourceColumn: Column1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

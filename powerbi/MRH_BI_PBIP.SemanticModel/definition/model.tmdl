@@ -1,0 +1,56 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-BW
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["bi role_department_access","bi fact_staffing","bi fact_kaggle_admission","bi fact_encounter","bi fact_daily_activity","bi fact_appointment","bi fact_ae_monthly","bi etl_run_log","bi dq_issue_log","bi dim_triage_category","bi dim_provider","bi dim_doctor","bi dim_disposition","bi dim_diagnosis_group","bi dim_date","bi dim_department","bi v_ae_encounter","bi v_ae_benchmark","_Measures"]
+
+annotation PBI_ProTooling = ["DaxQueryView_Desktop","DevMode"]
+
+ref table 'bi role_department_access'
+ref table 'bi fact_staffing'
+ref table 'bi fact_kaggle_admission'
+ref table 'bi fact_encounter'
+ref table DateTableTemplate_16047968-2988-420a-951b-52589ced5713
+ref table LocalDateTable_25212dd2-9d6e-4c4c-a71d-2998196157ce
+ref table LocalDateTable_2ccc12a2-8408-42dc-b949-78edc3b0cd0e
+ref table LocalDateTable_5f640c2f-7e73-4538-814c-9e2268042e5c
+ref table LocalDateTable_13a8e471-4782-4036-b69e-c2e3bcb52481
+ref table 'bi fact_daily_activity'
+ref table 'bi fact_appointment'
+ref table 'bi fact_ae_monthly'
+ref table 'bi etl_run_log'
+ref table LocalDateTable_e1fc8e9a-ca2f-4cee-8ab8-964c0c0b1758
+ref table 'bi dq_issue_log'
+ref table 'bi dim_triage_category'
+ref table 'bi dim_provider'
+ref table 'bi dim_doctor'
+ref table 'bi dim_disposition'
+ref table 'bi dim_diagnosis_group'
+ref table 'bi dim_date'
+ref table 'bi dim_department'
+ref table 'bi v_ae_encounter'
+ref table LocalDateTable_e566faf1-1f79-4123-a4a4-870b747a39ef
+ref table LocalDateTable_9adadbf5-edde-4aa6-88a8-b40864b4c710
+ref table LocalDateTable_8bbfd27a-82c2-4cd0-8819-be07f38b0c60
+ref table LocalDateTable_3c651c33-10e0-417b-b26c-89511d1a1b0e
+ref table 'bi v_ae_benchmark'
+ref table LocalDateTable_78ed1d32-b840-417f-b34f-e82f9a3787c0
+ref table _Measures
+ref table 'Extra Nurses'
+ref table 'KPI Targets'
+
+ref role Clinical
+ref role Executive
+ref role 'ANE Head'
+ref role 'Bed Manager'
+ref role Superintendent
+
+ref cultureInfo en-US
+

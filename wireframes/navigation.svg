@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<title>MRH BI wireframe v4.1: navigation</title>
+<rect width="1280" height="720" fill="#f7f7f7"/>
+<text x="40" y="40" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" fill="#222222" text-anchor="start">Navigation (v4): Home, three areas of three pages, KPI guide</text>
+<text x="40" y="62" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start">Every page: navigator strip (areas + the current area's three pages, current page highlighted), Home, Reset filters (bookmark). Year, Quarter and Ward slicers are synced across pages.</text>
+<g id="el-1">
+<rect x="540" y="84" width="200" height="56" rx="4" fill="#ffffff" stroke="#444444" stroke-width="1.5"/>
+<circle cx="552" cy="96" r="9" fill="#333333"/>
+<text x="552" y="100" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle">1</text>
+<text x="566" y="101" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#222222" text-anchor="start">Home</text>
+<text x="550" y="118" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start">three tiles + KPI guide</text>
+<text x="550" y="133" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start">button</text>
+</g>
+<g id="el-2">
+<rect x="40" y="180" width="380" height="200" rx="4" fill="#ffffff" stroke="#444444" stroke-width="1.5"/>
+<circle cx="52" cy="192" r="9" fill="#333333"/>
+<text x="52" y="196" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle">2</text>
+<text x="66" y="197" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#222222" text-anchor="start">Executive</text>
+<text x="50" y="214" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start">E1 Overview  |  E2 Capacity and flow  |  E3 Quality and</text>
+<text x="50" y="229" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start">outcomes</text>
+</g>
+<line x1="640" y1="140" x2="230" y2="180" stroke="#333333" stroke-width="1.5"/>
+<g id="el-3">
+<rect x="450" y="180" width="380" height="200" rx="4" fill="#ffffff" stroke="#444444" stroke-width="1.5"/>
+<circle cx="462" cy="192" r="9" fill="#333333"/>
+<text x="462" y="196" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle">3</text>
+<text x="476" y="197" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#222222" text-anchor="start">Operations</text>
+<text x="460" y="214" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start">O1 Staffing  |  O2 Workload and overtime  |  O3 Planning</text>
+</g>
+<line x1="640" y1="140" x2="640" y2="180" stroke="#333333" stroke-width="1.5"/>
+<g id="el-4">
+<rect x="860" y="180" width="380" height="200" rx="4" fill="#ffffff" stroke="#444444" stroke-width="1.5"/>
+<circle cx="872" cy="192" r="9" fill="#333333"/>
+<text x="872" y="196" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle">4</text>
+<text x="886" y="197" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#222222" text-anchor="start">Clinical</text>
+<text x="870" y="214" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start">C1 A&amp;E waiting  |  C2 Wait drivers  |  C3 Data quality</text>
+</g>
+<line x1="640" y1="140" x2="1050" y2="180" stroke="#333333" stroke-width="1.5"/>
+<g id="el-5">
+<rect x="40" y="420" width="580" height="150" rx="4" fill="#ffffff" stroke="#444444" stroke-width="1.5"/>
+<circle cx="52" cy="432" r="9" fill="#333333"/>
+<text x="52" y="436" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle">5</text>
+<text x="66" y="437" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#222222" text-anchor="start">Ward profile (hidden drill-through page)</text>
+<text x="50" y="454" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start">Right-click any ward on any page &gt; Drill through &gt; Ward profile. Back button returns to</text>
+<text x="50" y="469" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start">the source page. Drill-through field: dim_department[department_name].</text>
+</g>
+<g id="el-6">
+<rect x="660" y="420" width="580" height="150" rx="4" fill="#ffffff" stroke="#444444" stroke-width="1.5"/>
+<circle cx="672" cy="432" r="9" fill="#333333"/>
+<text x="672" y="436" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle">6</text>
+<text x="686" y="437" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#222222" text-anchor="start">Ward tooltip (hidden tooltip page)</text>
+<text x="670" y="454" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start">Hover a ward bar on E1 or E2: small bed-occupancy trend for that ward.</text>
+</g>
+<g id="el-7">
+<rect x="40" y="600" width="1200" height="80" rx="4" fill="#ffffff" stroke="#444444" stroke-width="1.5"/>
+<circle cx="52" cy="612" r="9" fill="#333333"/>
+<text x="52" y="616" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle">7</text>
+<text x="66" y="617" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#222222" text-anchor="start">KPI guide</text>
+<text x="50" y="634" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start">Reached from Home and from the navigator on every page.</text>
+</g>
+</svg>

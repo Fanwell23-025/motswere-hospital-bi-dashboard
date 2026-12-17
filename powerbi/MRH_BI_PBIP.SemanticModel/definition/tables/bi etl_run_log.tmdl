@@ -1,0 +1,103 @@
+table 'bi etl_run_log'
+	isHidden
+	lineageTag: c107a550-d594-489b-b634-8673be39d6b1
+
+	column log_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 649cbc02-68e2-4f4c-a2a7-d8b9b385db62
+		summarizeBy: sum
+		sourceColumn: log_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column run_id
+		dataType: string
+		isHidden
+		lineageTag: d71e3d81-0f99-454e-8386-e9e4bd89c810
+		summarizeBy: none
+		sourceColumn: run_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column step
+		dataType: string
+		isHidden
+		lineageTag: eec5e03f-5987-4796-b55a-0a1add6767ee
+		summarizeBy: none
+		sourceColumn: step
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column started_at
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: bda7c517-23be-41bc-bb32-226c1d3cdf7e
+		summarizeBy: none
+		sourceColumn: started_at
+
+		variation Variation
+			isDefault
+			relationship: 7829b37a-4605-4973-8b0f-8cb48e7631b7
+			defaultHierarchy: LocalDateTable_e1fc8e9a-ca2f-4cee-8ab8-964c0c0b1758.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column rows_in
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e4cd97ce-45b9-4ce3-b3bc-83bb4053bc39
+		summarizeBy: sum
+		sourceColumn: rows_in
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column rows_out
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 505527ef-3d45-4432-9f74-72a191dcdd95
+		summarizeBy: sum
+		sourceColumn: rows_out
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column notes
+		dataType: string
+		isHidden
+		lineageTag: 7dc01746-0be9-49fb-97ed-25f70ca99822
+		summarizeBy: none
+		sourceColumn: notes
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi etl_run_log' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "mrh_bi_proto"),
+				    bi_etl_run_log = Source{[Schema="bi",Item="etl_run_log"]}[Data]
+				in
+				    bi_etl_run_log
+
+	changedProperty = IsHidden
+
+	annotation PBI_ResultType = Table
+

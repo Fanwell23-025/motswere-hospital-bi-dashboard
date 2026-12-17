@@ -1,0 +1,145 @@
+relationship 7b2d2f2e-53fd-41fa-8c22-3388cb06bcaa
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'bi fact_encounter'.start_ts
+	toColumn: LocalDateTable_25212dd2-9d6e-4c4c-a71d-2998196157ce.Date
+
+relationship f3a1eceb-9e3d-472f-9af7-92962a1d5662
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'bi fact_encounter'.triage_ts
+	toColumn: LocalDateTable_2ccc12a2-8408-42dc-b949-78edc3b0cd0e.Date
+
+relationship 7a7b2ca1-d093-4c07-b7ce-bda3cba8069a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'bi fact_encounter'.seen_ts
+	toColumn: LocalDateTable_5f640c2f-7e73-4538-814c-9e2268042e5c.Date
+
+relationship 3d85045f-6f8d-45a9-99cb-e92e581755b9
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'bi fact_encounter'.end_ts
+	toColumn: LocalDateTable_13a8e471-4782-4036-b69e-c2e3bcb52481.Date
+
+relationship 7829b37a-4605-4973-8b0f-8cb48e7631b7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'bi etl_run_log'.started_at
+	toColumn: LocalDateTable_e1fc8e9a-ca2f-4cee-8ab8-964c0c0b1758.Date
+
+relationship c7eb8b77-9c36-435c-8101-abcb527d0a9c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'bi v_ae_encounter'.start_ts
+	toColumn: LocalDateTable_e566faf1-1f79-4123-a4a4-870b747a39ef.Date
+
+relationship 1513297b-0990-4112-9797-8377c4bc2dc0
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'bi v_ae_encounter'.triage_ts
+	toColumn: LocalDateTable_9adadbf5-edde-4aa6-88a8-b40864b4c710.Date
+
+relationship 43a5e7ff-ee2d-4ace-8b02-39ca63ea20cd
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'bi v_ae_encounter'.seen_ts
+	toColumn: LocalDateTable_8bbfd27a-82c2-4cd0-8819-be07f38b0c60.Date
+
+relationship dbc531e4-0900-488f-9109-5fc8ef4df492
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'bi v_ae_encounter'.end_ts
+	toColumn: LocalDateTable_3c651c33-10e0-417b-b26c-89511d1a1b0e.Date
+
+relationship 332bdd27-5792-4e38-b317-556faf154da7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'bi v_ae_benchmark'.month
+	toColumn: LocalDateTable_78ed1d32-b840-417f-b34f-e82f9a3787c0.Date
+
+relationship 89d7b4e1-714d-49bf-9d3c-2b74259e476b
+	fromColumn: 'bi fact_staffing'.date_key
+	toColumn: 'bi dim_date'.date_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 44e5e6ce-1312-4bcb-acde-8e53a0281333
+	fromColumn: 'bi fact_staffing'.department_key
+	toColumn: 'bi dim_department'.department_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 026e5e0d-3790-4ded-89ec-eb15f527d132
+	fromColumn: 'bi fact_kaggle_admission'.admit_date_key
+	toColumn: 'bi dim_date'.date_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship f3ecbd61-0c70-4135-9027-3e5b827fc9c4
+	isActive: false
+	fromColumn: 'bi fact_kaggle_admission'.discharge_date_key
+	toColumn: 'bi dim_date'.date_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 15b96936-4fc0-4511-b806-2fa567342518
+	fromColumn: 'bi fact_encounter'.start_date_key
+	toColumn: 'bi dim_date'.date_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 2d74be51-6136-4e56-b035-ebaf5ab503f7
+	fromColumn: 'bi fact_encounter'.department_key
+	toColumn: 'bi dim_department'.department_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 1beb1aff-4c1b-410d-b83c-e24125e9f28d
+	fromColumn: 'bi fact_encounter'.diagnosis_key
+	toColumn: 'bi dim_diagnosis_group'.diagnosis_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship fe1ac0be-1760-4868-b6d3-473dea8ea35e
+	fromColumn: 'bi fact_encounter'.disposition_key
+	toColumn: 'bi dim_disposition'.disposition_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship fce2a6a5-26a4-4276-8f19-44846ea8db19
+	fromColumn: 'bi fact_encounter'.triage_key
+	toColumn: 'bi dim_triage_category'.triage_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 9ec78657-e069-40c1-b544-76a5fc2ea8a9
+	fromColumn: 'bi fact_daily_activity'.date_key
+	toColumn: 'bi dim_date'.date_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 886107ca-bcf8-4712-b548-6f22a5f473b4
+	fromColumn: 'bi fact_daily_activity'.department_key
+	toColumn: 'bi dim_department'.department_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 06b780ed-79f7-4cf5-af52-1d134f2f19e5
+	fromColumn: 'bi fact_appointment'.date_key
+	toColumn: 'bi dim_date'.date_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 530dd9a3-54a7-42c7-b1a7-54f013585b10
+	fromColumn: 'bi fact_appointment'.doctor_key
+	toColumn: 'bi dim_doctor'.doctor_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship cbea1fe3-ff79-47b0-b502-19a13dd14585
+	fromColumn: 'bi fact_ae_monthly'.month_date_key
+	toColumn: 'bi dim_date'.date_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 2faea875-a1de-4601-be78-5dda4dd558a5
+	fromColumn: 'bi fact_ae_monthly'.provider_key
+	toColumn: 'bi dim_provider'.provider_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship aad999f8-52b3-0200-c0c1-38ce1cf8ec35
+	fromColumn: 'bi v_ae_encounter'.start_date_key
+	toColumn: 'bi dim_date'.date_key
+

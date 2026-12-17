@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "MRH_BI_PBIP"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a0326eb6-8d09-4b3e-b136-b4e2ca6ee1c1"
+  }
+}

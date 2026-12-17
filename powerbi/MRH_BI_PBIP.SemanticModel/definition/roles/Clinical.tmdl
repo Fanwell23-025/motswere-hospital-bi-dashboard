@@ -1,0 +1,7 @@
+role Clinical
+	modelPermission: read
+
+	tablePermission 'bi dim_department' = 'bi dim_department'[department_code] = "AE" || 'bi dim_department'[department_code] = "MED"
+
+	annotation PBI_Id = ae35fcd5c70d4a57a662ff667fb14322
+

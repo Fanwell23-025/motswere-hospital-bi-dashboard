@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "MRH_BI_PBIP"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "88accd0a-0e6d-4bcc-8059-e007622d65e6"
+  }
+}

@@ -1,0 +1,5 @@
+*.abf
+localSettings.json
+__pycache__/
+.env
+raw_data/

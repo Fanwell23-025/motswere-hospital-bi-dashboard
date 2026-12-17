@@ -1,0 +1,5 @@
+role 'Bed Manager'
+	modelPermission: read
+
+	tablePermission 'bi dim_department' = 'bi dim_department'[department_code] IN {"MED", "SURG", "MAT", "PAED", "ICU"}
+

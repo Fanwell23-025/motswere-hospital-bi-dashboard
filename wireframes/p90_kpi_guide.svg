@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1000" viewBox="0 0 1280 1000">
+<title>MRH BI wireframe v4.1: KPI guide</title>
+<rect width="1280" height="1000" fill="#f7f7f7"/>
+<rect width="1280" height="108" fill="#e2e2e2"/>
+<g id="el-1">
+<rect x="16" y="4" width="480" height="64" rx="4" fill="#ffffff" stroke="#444444" stroke-width="1.5"/>
+<circle cx="28" cy="16" r="9" fill="#333333"/>
+<text x="28" y="20" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle">1</text>
+<text x="42" y="21" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#222222" text-anchor="start">KPI guide</text>
+<text x="26" y="38" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start">What does each number mean, and what is its target?</text>
+</g>
+<g id="el-2">
+<rect x="512" y="4" width="240" height="64" rx="4" fill="#ffffff" stroke="#444444" stroke-width="1.5"/>
+<circle cx="524" cy="16" r="9" fill="#333333"/>
+<text x="524" y="20" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle">2</text>
+<text x="538" y="21" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#222222" text-anchor="start">Year ▾</text>
+<text x="522" y="38" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start">dropdown, shows All (synced across</text>
+<text x="522" y="53" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start">pages)</text>
+</g>
+<g id="el-3">
+<rect x="768" y="4" width="240" height="64" rx="4" fill="#ffffff" stroke="#444444" stroke-width="1.5"/>
+<circle cx="780" cy="16" r="9" fill="#333333"/>
+<text x="780" y="20" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle">3</text>
+<text x="794" y="21" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#222222" text-anchor="start">Quarter ▾</text>
+<text x="778" y="38" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start">dropdown, shows All (synced across</text>
+<text x="778" y="53" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start">pages)</text>
+</g>
+<g id="el-4">
+<rect x="1024" y="4" width="240" height="64" rx="4" fill="#ffffff" stroke="#444444" stroke-width="1.5"/>
+<circle cx="1036" cy="16" r="9" fill="#333333"/>
+<text x="1036" y="20" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle">4</text>
+<text x="1050" y="21" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#222222" text-anchor="start">Ward ▾</text>
+<text x="1034" y="38" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start">dropdown, shows All (synced across</text>
+<text x="1034" y="53" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start">pages)</text>
+</g>
+<g id="el-5">
+<rect x="16" y="74" width="1248" height="32" rx="4" fill="#ffffff" stroke="#444444" stroke-width="1.5"/>
+<circle cx="28" cy="90" r="9" fill="#333333"/>
+<text x="28" y="94" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle">5</text>
+<rect x="44" y="78" width="62" height="24" rx="6" fill="#e6e6e6" stroke="#888888" stroke-width="1"/>
+<text x="75.0" y="95" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#222222" text-anchor="middle">⌂ Home</text>
+<rect x="112" y="78" width="86" height="24" rx="6" fill="#e6e6e6" stroke="#888888" stroke-width="1"/>
+<text x="155.0" y="95" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#222222" text-anchor="middle">Executive</text>
+<rect x="204" y="78" width="94" height="24" rx="6" fill="#e6e6e6" stroke="#888888" stroke-width="1"/>
+<text x="251.0" y="95" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#222222" text-anchor="middle">Operations</text>
+<rect x="304" y="78" width="78" height="24" rx="6" fill="#e6e6e6" stroke="#888888" stroke-width="1"/>
+<text x="343.0" y="95" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#222222" text-anchor="middle">Clinical</text>
+<rect x="388" y="78" width="86" height="24" rx="6" fill="#555555" stroke="#888888" stroke-width="1"/>
+<text x="431.0" y="95" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">KPI guide</text>
+<rect x="1144" y="78" width="112" height="24" rx="6" fill="#dcdcdc" stroke="#444444" stroke-width="1"/>
+<text x="1200" y="95" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#222222" text-anchor="middle">Reset filters</text>
+</g>
+<g id="el-6">
+<rect x="16" y="104" width="1248" height="850" rx="4" fill="#ffffff" stroke="#444444" stroke-width="1.5"/>
+<circle cx="28" cy="116" r="9" fill="#333333"/>
+<text x="28" y="120" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle">6</text>
+<text x="42" y="121" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#222222" text-anchor="start">Every KPI (table)</text>
+<text x="26" y="138" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start">Columns: KPI | definition | target | direction | source. Text at least 12 pt and wraps; all rows fit on this 1280 x 1000 page (the page scrolls, the table does not). Targets only where</text>
+<text x="26" y="153" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start">sourced, otherwise 'Set by MRH'.</text>
+</g>
+<rect x="16" y="970" width="1248" height="24" rx="3" fill="#ffffff" stroke="#888888" stroke-width="1"/><text x="24" y="987" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#333333" text-anchor="start">Simulated MRH data for this prototype. Connect MRH systems for live figures.</text>
+</svg>

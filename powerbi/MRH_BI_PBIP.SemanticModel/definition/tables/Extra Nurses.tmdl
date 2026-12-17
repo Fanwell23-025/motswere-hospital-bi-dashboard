@@ -1,0 +1,27 @@
+table 'Extra Nurses'
+	lineageTag: 21e15fda-8e80-42ca-8134-4548657c6a55
+
+	measure 'Extra Nurses Value' = SELECTEDVALUE('Extra Nurses'[Extra Nurses], 0)
+		formatString: 0
+		lineageTag: 0acf05e4-5ed2-4079-8656-c47111d3d03d
+
+	column 'Extra Nurses'
+		dataType: int64
+		formatString: 0
+		lineageTag: c022efce-86cb-47f6-a652-60c568d0f0d8
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Extra Nurses' = calculated
+		mode: import
+		source = GENERATESERIES(0, 5, 1)
+
+	annotation PBI_ResultType = Table
+

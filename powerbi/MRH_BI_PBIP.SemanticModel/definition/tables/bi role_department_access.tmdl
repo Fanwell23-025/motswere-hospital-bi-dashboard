@@ -1,0 +1,39 @@
+table 'bi role_department_access'
+	isHidden
+	lineageTag: 93bcf5c1-be2d-418e-afc0-8ec76467cdcd
+
+	column role_name
+		dataType: string
+		isHidden
+		lineageTag: 8dd0fe8b-de25-4990-8151-1cc95309aa61
+		summarizeBy: none
+		sourceColumn: role_name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column department_code
+		dataType: string
+		isHidden
+		lineageTag: ff18a997-26b0-425c-8da0-bbdb5183c5bb
+		summarizeBy: none
+		sourceColumn: department_code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi role_department_access' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "mrh_bi_proto"),
+				    bi_role_department_access = Source{[Schema="bi",Item="role_department_access"]}[Data]
+				in
+				    bi_role_department_access
+
+	changedProperty = IsHidden
+
+	annotation PBI_ResultType = Table
+

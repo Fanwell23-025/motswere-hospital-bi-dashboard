@@ -1,0 +1,190 @@
+table 'bi v_ae_benchmark'
+	isHidden
+	lineageTag: dd94dcb7-42b3-4dae-a847-0a18cce13f25
+
+	column provider_code
+		dataType: string
+		lineageTag: 067b3212-b2fb-4619-95f9-ea70923bdd63
+		summarizeBy: none
+		sourceColumn: provider_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column provider_name
+		dataType: string
+		lineageTag: 0a7ad5a9-acff-472a-bdf0-dfe8a1ac8fdf
+		summarizeBy: none
+		sourceColumn: provider_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: 7c594216-c379-421c-883f-7ce53d16d7ce
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column country
+		dataType: string
+		lineageTag: 9a8c5ee4-040c-4305-9609-04e0c6fbd4f9
+		summarizeBy: none
+		sourceColumn: country
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_simulated
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: af183646-815b-4f66-b630-c5b86f7c2395
+		summarizeBy: none
+		sourceColumn: is_simulated
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f6a2122e-5673-43d5-a7c1-2eebe3e59292
+		summarizeBy: none
+		sourceColumn: month
+
+		variation Variation
+			isDefault
+			relationship: 332bdd27-5792-4e38-b317-556faf154da7
+			defaultHierarchy: LocalDateTable_78ed1d32-b840-417f-b34f-e82f9a3787c0.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: baeb319b-424a-421f-b239-a966fa28d13e
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_no
+		dataType: int64
+		formatString: 0
+		lineageTag: 2a9bdc5a-893c-426c-8c08-95fb94e89d40
+		summarizeBy: sum
+		sourceColumn: month_no
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_origin
+		dataType: string
+		lineageTag: d0be1928-6ec1-4b64-958f-dccefcbac237
+		summarizeBy: none
+		sourceColumn: data_origin
+
+		annotation SummarizationSetBy = Automatic
+
+	column attendances_all
+		dataType: int64
+		formatString: 0
+		lineageTag: 4e04257d-8db6-4435-bb42-010075ca4d04
+		summarizeBy: sum
+		sourceColumn: attendances_all
+
+		annotation SummarizationSetBy = Automatic
+
+	column attendances_type1
+		dataType: int64
+		formatString: 0
+		lineageTag: 4faa2694-4016-44b5-99bb-d8c44a19cf3c
+		summarizeBy: sum
+		sourceColumn: attendances_type1
+
+		annotation SummarizationSetBy = Automatic
+
+	column breaches_4h
+		dataType: int64
+		formatString: 0
+		lineageTag: dde59976-7645-4eb1-a0a1-5363cdb71037
+		summarizeBy: sum
+		sourceColumn: breaches_4h
+
+		annotation SummarizationSetBy = Automatic
+
+	column breaches_4h_type1
+		dataType: int64
+		formatString: 0
+		lineageTag: ef4749b3-3425-49ac-a0d4-591170e3e273
+		summarizeBy: sum
+		sourceColumn: breaches_4h_type1
+
+		annotation SummarizationSetBy = Automatic
+
+	column emergency_admissions
+		dataType: int64
+		formatString: 0
+		lineageTag: 3f719df6-5baf-4959-9cd4-98d2398f3f30
+		summarizeBy: sum
+		sourceColumn: emergency_admissions
+
+		annotation SummarizationSetBy = Automatic
+
+	column dta_waits_4h
+		dataType: int64
+		formatString: 0
+		lineageTag: f7341715-8da8-4528-bd5c-055d2c5d1c27
+		summarizeBy: sum
+		sourceColumn: dta_waits_4h
+
+		annotation SummarizationSetBy = Automatic
+
+	column dta_waits_12h
+		dataType: int64
+		formatString: 0
+		lineageTag: d6657485-b9d3-4850-be8b-94b17c6c6f66
+		summarizeBy: sum
+		sourceColumn: dta_waits_12h
+
+		annotation SummarizationSetBy = Automatic
+
+	column breaches_12h_arrival
+		dataType: int64
+		formatString: 0
+		lineageTag: fe0a7e59-be0d-4e83-8aec-4b44fe65c82a
+		summarizeBy: sum
+		sourceColumn: breaches_12h_arrival
+
+		annotation SummarizationSetBy = Automatic
+
+	column pct_within_4h
+		dataType: double
+		lineageTag: 90f02621-1c35-4cc2-b293-46c41f770a94
+		summarizeBy: sum
+		sourceColumn: pct_within_4h
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pct_within_4h_type1
+		dataType: double
+		lineageTag: 12553aab-73f0-47ef-b516-563fb0b49d91
+		summarizeBy: sum
+		sourceColumn: pct_within_4h_type1
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'bi v_ae_benchmark' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "mrh_bi_proto"),
+				    bi_v_ae_benchmark = Source{[Schema="bi",Item="v_ae_benchmark"]}[Data]
+				in
+				    bi_v_ae_benchmark
+
+	annotation PBI_ResultType = Table
+

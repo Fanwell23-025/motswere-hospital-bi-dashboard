@@ -1,0 +1,73 @@
+table 'bi dim_provider'
+	isHidden
+	lineageTag: 6118d858-17d8-43e6-9e2f-e0b095db93d1
+
+	column provider_key
+		dataType: int64
+		formatString: 0
+		lineageTag: f2e56259-c5f8-4de5-9004-8fbba4ef3a1f
+		summarizeBy: none
+		sourceColumn: provider_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column provider_code
+		dataType: string
+		lineageTag: 312e391d-d873-474c-aae6-a96770b6fd2f
+		summarizeBy: none
+		sourceColumn: provider_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column provider_name
+		dataType: string
+		lineageTag: a66af64f-9248-4650-9d1d-14fbab5eef06
+		summarizeBy: none
+		sourceColumn: provider_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: aa2b68e4-f199-4c65-85ff-09742e16675d
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column country
+		dataType: string
+		lineageTag: d8ed7c80-f25f-493b-a6cf-e936b9e81c6f
+		summarizeBy: none
+		sourceColumn: country
+
+		annotation SummarizationSetBy = Automatic
+
+	column source
+		dataType: string
+		lineageTag: 60de8765-4f71-47fa-9368-397808c5fcb0
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_simulated
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 7cc4d5a7-b575-4d4c-8a2e-da080ff91d53
+		summarizeBy: none
+		sourceColumn: is_simulated
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi dim_provider' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "mrh_bi_proto"),
+				    bi_dim_provider = Source{[Schema="bi",Item="dim_provider"]}[Data]
+				in
+				    bi_dim_provider
+
+	annotation PBI_ResultType = Table
+

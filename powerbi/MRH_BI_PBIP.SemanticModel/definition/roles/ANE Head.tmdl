@@ -1,0 +1,5 @@
+role 'ANE Head'
+	modelPermission: read
+
+	tablePermission 'bi dim_department' = 'bi dim_department'[department_code] = "AE"
+

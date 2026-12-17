@@ -1,0 +1,76 @@
+table 'bi fact_daily_activity'
+	lineageTag: ef0fd55c-5885-4c3b-b1ca-8e21bce5f198
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 2f4787b1-e9cf-4e49-82f8-d3734f6995ec
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column department_key
+		dataType: int64
+		formatString: 0
+		lineageTag: d76fa751-62eb-4e0c-b2ec-87b6b42b6ed5
+		summarizeBy: none
+		sourceColumn: department_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column arrivals
+		dataType: int64
+		formatString: 0
+		lineageTag: a9665daf-1c2a-47c2-aa8c-3e2011014ea9
+		summarizeBy: sum
+		sourceColumn: arrivals
+
+		annotation SummarizationSetBy = Automatic
+
+	column departures
+		dataType: int64
+		formatString: 0
+		lineageTag: 3fd80b44-a4c5-4647-96b7-1ddd546aff14
+		summarizeBy: sum
+		sourceColumn: departures
+
+		annotation SummarizationSetBy = Automatic
+
+	column occupied_beds
+		dataType: int64
+		formatString: 0
+		lineageTag: 601b0c73-cec7-460f-a5a4-47966bb27626
+		summarizeBy: sum
+		sourceColumn: occupied_beds
+
+		annotation SummarizationSetBy = Automatic
+
+	column available_beds
+		dataType: int64
+		formatString: 0
+		lineageTag: ee4dd0fc-eb55-4ec2-952c-cf739f549e95
+		summarizeBy: sum
+		sourceColumn: available_beds
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_origin
+		dataType: string
+		lineageTag: f67c4ba9-72b1-4b64-baec-ca59abee901b
+		summarizeBy: none
+		sourceColumn: data_origin
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi fact_daily_activity' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "mrh_bi_proto"),
+				    bi_fact_daily_activity = Source{[Schema="bi",Item="fact_daily_activity"]}[Data]
+				in
+				    bi_fact_daily_activity
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,31 @@
+table 'bi dim_diagnosis_group'
+	lineageTag: 99cc9aad-9fb8-4c19-8ebf-bddc2d8e495a
+
+	column diagnosis_key
+		dataType: int64
+		formatString: 0
+		lineageTag: efdaf509-9cef-4e98-b27a-558b6ac3b454
+		summarizeBy: none
+		sourceColumn: diagnosis_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column diagnosis_group
+		dataType: string
+		lineageTag: 77eed763-73bc-4c8f-9c59-589e06a3f00a
+		summarizeBy: none
+		sourceColumn: diagnosis_group
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi dim_diagnosis_group' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "mrh_bi_proto"),
+				    bi_dim_diagnosis_group = Source{[Schema="bi",Item="dim_diagnosis_group"]}[Data]
+				in
+				    bi_dim_diagnosis_group
+
+	annotation PBI_ResultType = Table
+

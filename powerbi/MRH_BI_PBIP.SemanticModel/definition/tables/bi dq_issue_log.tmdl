@@ -1,0 +1,85 @@
+table 'bi dq_issue_log'
+	isHidden
+	lineageTag: aa453215-b2f5-4813-b121-5cbe9e29f2b8
+
+	column log_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 48d70d4f-2a22-46dd-ac1d-1382e01d4602
+		summarizeBy: sum
+		sourceColumn: log_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column run_id
+		dataType: string
+		isHidden
+		lineageTag: 906fd081-dff0-4043-9264-d82bc1ef27ff
+		summarizeBy: none
+		sourceColumn: run_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column table_name
+		dataType: string
+		isHidden
+		lineageTag: cab386f6-07c5-4224-9643-c77a75328a5c
+		summarizeBy: none
+		sourceColumn: table_name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column issue_type
+		dataType: string
+		isHidden
+		lineageTag: a9fa6fb8-af1f-4cd5-9ccf-05620a39c03c
+		summarizeBy: none
+		sourceColumn: issue_type
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column rows_affected
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6830ea31-1130-4e66-bda8-4532d8989fed
+		summarizeBy: sum
+		sourceColumn: rows_affected
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column action_taken
+		dataType: string
+		isHidden
+		lineageTag: e7a12d49-0bd7-4f13-8c8a-e1df12d784cf
+		summarizeBy: none
+		sourceColumn: action_taken
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi dq_issue_log' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "mrh_bi_proto"),
+				    bi_dq_issue_log = Source{[Schema="bi",Item="dq_issue_log"]}[Data]
+				in
+				    bi_dq_issue_log
+
+	changedProperty = IsHidden
+
+	annotation PBI_ResultType = Table
+

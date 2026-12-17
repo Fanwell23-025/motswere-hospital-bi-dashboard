@@ -1,0 +1,255 @@
+table 'bi fact_encounter'
+	lineageTag: 23820c1f-592a-4949-a9ce-780f307daf30
+
+	column encounter_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 580cda43-6fbc-4573-aa9f-8a1f6c523b66
+		summarizeBy: sum
+		sourceColumn: encounter_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column encounter_id
+		dataType: string
+		lineageTag: 9f583b84-45ec-4722-8259-61edc46e5148
+		summarizeBy: none
+		sourceColumn: encounter_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column encounter_type
+		dataType: string
+		lineageTag: a0c3bdc5-e125-4dd5-bb6e-b2c339b60ed6
+		summarizeBy: none
+		sourceColumn: encounter_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column patient_hash
+		dataType: string
+		lineageTag: df58a278-0d93-4f16-8b9b-635ada300e5c
+		summarizeBy: none
+		sourceColumn: patient_hash
+
+		annotation SummarizationSetBy = Automatic
+
+	column department_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 4aa6e545-1ebc-472a-a8e2-73c1b22e1502
+		summarizeBy: none
+		sourceColumn: department_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 668ff047-b474-4631-8d88-d0e4f2143a8b
+		summarizeBy: none
+		sourceColumn: start_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 2fd072f6-cca7-4e64-a25d-731e0f4d4b7d
+		summarizeBy: none
+		sourceColumn: start_ts
+
+		variation Variation
+			isDefault
+			relationship: 7b2d2f2e-53fd-41fa-8c22-3388cb06bcaa
+			defaultHierarchy: LocalDateTable_25212dd2-9d6e-4c4c-a71d-2998196157ce.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column triage_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: ea0f2bb1-c4f6-42aa-8d27-9a0cf8732087
+		summarizeBy: none
+		sourceColumn: triage_ts
+
+		variation Variation
+			isDefault
+			relationship: f3a1eceb-9e3d-472f-9af7-92962a1d5662
+			defaultHierarchy: LocalDateTable_2ccc12a2-8408-42dc-b949-78edc3b0cd0e.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column seen_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 50ece9d1-fd79-4d85-ac11-f8b77fdcae09
+		summarizeBy: none
+		sourceColumn: seen_ts
+
+		variation Variation
+			isDefault
+			relationship: 7a7b2ca1-d093-4c07-b7ce-bda3cba8069a
+			defaultHierarchy: LocalDateTable_5f640c2f-7e73-4538-814c-9e2268042e5c.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column end_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: c78ce1b1-18f3-4243-bc87-3c34c6845d63
+		summarizeBy: none
+		sourceColumn: end_ts
+
+		variation Variation
+			isDefault
+			relationship: 3d85045f-6f8d-45a9-99cb-e92e581755b9
+			defaultHierarchy: LocalDateTable_13a8e471-4782-4036-b69e-c2e3bcb52481.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column triage_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 116e1a49-0ccd-4f66-8c9a-678b0bc63dca
+		summarizeBy: none
+		sourceColumn: triage_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column diagnosis_key
+		dataType: int64
+		formatString: 0
+		lineageTag: ce483bb6-bc36-4c5e-97b2-f1056b50ad7c
+		summarizeBy: none
+		sourceColumn: diagnosis_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column disposition_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 7d78be63-d7c9-466f-9c24-bfa97fb0fde8
+		summarizeBy: none
+		sourceColumn: disposition_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column wait_minutes
+		dataType: double
+		lineageTag: 410c7c87-c07e-4702-ae54-57fce9613b3d
+		summarizeBy: sum
+		sourceColumn: wait_minutes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column length_of_stay_hours
+		dataType: double
+		lineageTag: b0993a72-65df-439d-a048-87706c48d8b5
+		summarizeBy: sum
+		sourceColumn: length_of_stay_hours
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column readmitted_30d
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 28b7bf30-60ec-431a-a298-c1a3e7106e0a
+		summarizeBy: none
+		sourceColumn: readmitted_30d
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_carry_over
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 1589a976-747d-45b6-8d79-e5c3a8fadd7f
+		summarizeBy: none
+		sourceColumn: is_carry_over
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_encounter_id
+		dataType: string
+		lineageTag: 85c9d10a-39b6-44c4-803b-90a391911131
+		summarizeBy: none
+		sourceColumn: source_encounter_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_origin
+		dataType: string
+		lineageTag: 6580cb96-abca-4faa-b4e3-b570ffbd8f60
+		summarizeBy: none
+		sourceColumn: data_origin
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Within Target' = IF(ISBLANK('bi fact_encounter'[wait_minutes]), BLANK(), 'bi fact_encounter'[wait_minutes] <= RELATED('bi dim_triage_category'[target_minutes_to_clinician]))
+		dataType: boolean
+		lineageTag: d1a5a4e6-1e0d-4c9d-8198-53aa794a94dc
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column start_hour = HOUR('bi fact_encounter'[start_ts])
+		dataType: int64
+		formatString: 0
+		lineageTag: 2aab4389-dbcf-4d09-9eb4-c3c3409c74b9
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column encounter_type_label = SWITCH('bi fact_encounter'[encounter_type], "AE", "A&E", "IP", "Inpatient", 'bi fact_encounter'[encounter_type])
+		dataType: string
+		lineageTag: 9ac6230e-7247-468e-8ad5-ef7e53738e1b
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column 'Wait Band Order' = VAR w = 'bi fact_encounter'[wait_minutes] RETURN IF('bi fact_encounter'[encounter_type] = "AE" && NOT ISBLANK(w), SWITCH(TRUE(), w <= 10, 1, w <= 60, 2, w <= 240, 3, 4))
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 02347c64-b5cd-4dd1-9635-a686c5b17dd4
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column 'Wait Band' = SWITCH('bi fact_encounter'[Wait Band Order], 1, "0-10 min", 2, "10-60 min", 3, "60-240 min", 4, "240+ min")
+		dataType: string
+		lineageTag: 0b7c84a0-2e25-48c5-8ae5-88b48fdbc825
+		summarizeBy: none
+		sortByColumn: 'Wait Band Order'
+
+		annotation SummarizationSetBy = User
+
+	column 'Stay over 6 hours' = VAR h = 'bi fact_encounter'[length_of_stay_hours] RETURN IF('bi fact_encounter'[encounter_type] = "AE" && NOT ISBLANK(h), IF(h > 6, "Yes", "No"))
+		dataType: string
+		lineageTag: 3792aba7-2fa7-42ce-8f79-409b1fd4e5f9
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column 'Stay Over 6h Flag' = IF('bi fact_encounter'[length_of_stay_hours] > 6, "Yes", "No")
+		dataType: string
+		lineageTag: baf20a1c-657b-4fbb-aeeb-1fa24dc1cc46
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	partition 'bi fact_encounter' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "mrh_bi_proto"),
+				    bi_fact_encounter = Source{[Schema="bi",Item="fact_encounter"]}[Data]
+				in
+				    bi_fact_encounter
+
+	annotation PBI_ResultType = Table
+

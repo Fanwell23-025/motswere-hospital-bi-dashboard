@@ -1,0 +1,117 @@
+table 'bi fact_kaggle_admission'
+	isHidden
+	lineageTag: 9b278ec7-59cd-499f-847d-d6b8e6718846
+
+	column admission_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 21d8b944-b5d4-4a9c-a0ae-ef74b544d8e5
+		summarizeBy: sum
+		sourceColumn: admission_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column patient_hash
+		dataType: string
+		lineageTag: 30362b93-7323-4ca7-92de-3e1b61338109
+		summarizeBy: none
+		sourceColumn: patient_hash
+
+		annotation SummarizationSetBy = Automatic
+
+	column hospital_name
+		dataType: string
+		lineageTag: ee01f5d6-c125-499c-9831-f827179f632f
+		summarizeBy: none
+		sourceColumn: hospital_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column medical_condition
+		dataType: string
+		lineageTag: 90598746-0f46-47cc-9d58-7b9067e054bd
+		summarizeBy: none
+		sourceColumn: medical_condition
+
+		annotation SummarizationSetBy = Automatic
+
+	column admission_type
+		dataType: string
+		lineageTag: 763b3934-8396-42ae-bb1e-59bb539f1788
+		summarizeBy: none
+		sourceColumn: admission_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column test_result
+		dataType: string
+		lineageTag: dd9fd89e-c20c-4c61-9cde-57fbb17724e3
+		summarizeBy: none
+		sourceColumn: test_result
+
+		annotation SummarizationSetBy = Automatic
+
+	column room_number
+		dataType: int64
+		formatString: 0
+		lineageTag: a8efd526-4662-487a-9d6f-3af8b25d232c
+		summarizeBy: sum
+		sourceColumn: room_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column admit_date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 5ef1c41e-e275-4c7b-b24f-28ca58d4f01a
+		summarizeBy: none
+		sourceColumn: admit_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column discharge_date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 64e835b5-2e23-4e96-980a-a7331e721112
+		summarizeBy: sum
+		sourceColumn: discharge_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column length_of_stay_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 5a7bf78c-7498-446b-884b-1967b234fea4
+		summarizeBy: sum
+		sourceColumn: length_of_stay_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column readmitted_30d
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 19dc14cb-5762-4a6e-b818-71f615c2c9a4
+		summarizeBy: none
+		sourceColumn: readmitted_30d
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_origin
+		dataType: string
+		lineageTag: 257c0d1d-8841-4281-ab1d-2f25b6736245
+		summarizeBy: none
+		sourceColumn: data_origin
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi fact_kaggle_admission' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "mrh_bi_proto"),
+				    bi_fact_kaggle_admission = Source{[Schema="bi",Item="fact_kaggle_admission"]}[Data]
+				in
+				    bi_fact_kaggle_admission
+
+	annotation PBI_ResultType = Table
+

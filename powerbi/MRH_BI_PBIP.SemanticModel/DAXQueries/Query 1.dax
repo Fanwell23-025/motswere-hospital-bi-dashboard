@@ -1,0 +1,38 @@
+// Welcome to DAX query view! Learn more about DAX queries at https://aka.ms/dax-queries.
+// Right-click on tables, columns, or measures in the data pane to access quick queries, or ask Copilot for help writing DAX.
+DEFINE
+MEASURE _Measures[AE Attendances] = CALCULATE(COUNTROWS('bi fact_encounter'), 'bi fact_encounter'[encounter_type] = "AE")
+MEASURE _Measures[Avg Wait (min)] = CALCULATE(AVERAGE('bi fact_encounter'[wait_minutes]), 'bi fact_encounter'[encounter_type] = "AE")
+MEASURE _Measures[Median Wait (min)] = CALCULATE(MEDIAN('bi fact_encounter'[wait_minutes]), 'bi fact_encounter'[encounter_type] = "AE")
+MEASURE _Measures[Seen Within Target %] =
+    DIVIDE(
+        CALCULATE(COUNTROWS('bi v_ae_encounter'), 'bi v_ae_encounter'[within_target] = TRUE()),
+        CALCULATE(COUNTROWS('bi v_ae_encounter'), NOT ISBLANK('bi v_ae_encounter'[within_target])))
+MEASURE _Measures[Stay Over 6h %] =
+    DIVIDE(
+        CALCULATE(COUNTROWS('bi fact_encounter'), 'bi fact_encounter'[encounter_type] = "AE", 'bi fact_encounter'[length_of_stay_hours] > 6),
+        CALCULATE(COUNTROWS('bi fact_encounter'), 'bi fact_encounter'[encounter_type] = "AE", NOT ISBLANK('bi fact_encounter'[length_of_stay_hours])))
+MEASURE _Measures[Bed Occupancy %] = DIVIDE(SUM('bi fact_daily_activity'[occupied_beds]), SUM('bi fact_daily_activity'[available_beds]))
+MEASURE _Measures[Admissions] = CALCULATE(SUM('bi fact_daily_activity'[arrivals]), 'bi dim_department'[is_inpatient] = TRUE())
+MEASURE _Measures[Discharges] = CALCULATE(SUM('bi fact_daily_activity'[departures]), 'bi dim_department'[is_inpatient] = TRUE())
+MEASURE _Measures[ALOS (days)] = DIVIDE(CALCULATE(AVERAGE('bi fact_encounter'[length_of_stay_hours]), 'bi fact_encounter'[encounter_type] = "IP"), 24)
+MEASURE _Measures[Patients per Nurse] = DIVIDE(SUM('bi fact_staffing'[patients_covered]), SUM('bi fact_staffing'[nurses_on_duty]))
+MEASURE _Measures[Overtime Hours] = SUM('bi fact_staffing'[overtime_hours])
+MEASURE _Measures[Readmission %] =
+    DIVIDE(
+        CALCULATE(COUNTROWS('bi fact_encounter'), 'bi fact_encounter'[encounter_type] = "IP", 'bi fact_encounter'[readmitted_30d] = TRUE()),
+        CALCULATE(COUNTROWS('bi fact_encounter'), 'bi fact_encounter'[encounter_type] = "IP"))
+MEASURE _Measures[Mortality %] =
+    DIVIDE(
+        CALCULATE(COUNTROWS('bi fact_encounter'), 'bi dim_disposition'[disposition] = "died"),
+        CALCULATE(COUNTROWS('bi fact_encounter'), NOT ('bi dim_disposition'[disposition] IN {"in_hospital", "unknown"})))
+MEASURE _Measures[Within 4h % (Major EDs)] =
+    VAR valid = FILTER('bi fact_ae_monthly', NOT ISBLANK('bi fact_ae_monthly'[breaches_4h_type1]))
+    VAR att = SUMX(valid, 'bi fact_ae_monthly'[attendances_type1])
+    VAR br = SUMX(valid, 'bi fact_ae_monthly'[breaches_4h_type1])
+    RETURN DIVIDE(att - br, att)
+MEASURE _Measures[MRH Within 4h %] = CALCULATE([Within 4h % (Major EDs)], 'bi dim_provider'[is_simulated] = TRUE())
+MEASURE _Measures[NHS England Within 4h %] = CALCULATE([Within 4h % (Major EDs)], 'bi dim_provider'[country] = "England")
+MEASURE _Measures[Total Attendances (benchmark)] = SUM('bi fact_ae_monthly'[attendances_all])
+
+EVALUATE ROW("ready", 1)

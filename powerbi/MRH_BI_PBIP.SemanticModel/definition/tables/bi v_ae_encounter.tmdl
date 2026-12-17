@@ -1,0 +1,159 @@
+table 'bi v_ae_encounter'
+	isHidden
+	lineageTag: 3f9c0582-a889-4d77-a4e9-1e84885fdd2d
+
+	column encounter_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 4089a443-e8cb-4296-9bfc-5d577e151c70
+		summarizeBy: sum
+		sourceColumn: encounter_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column encounter_id
+		dataType: string
+		lineageTag: d9dcc5b6-9a55-44bf-95d9-98ae2ddcc45b
+		summarizeBy: none
+		sourceColumn: encounter_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: f1d6b356-caa4-4d57-872d-c6fa7a856b50
+		summarizeBy: none
+		sourceColumn: start_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: a886f0e9-80c4-47a1-89d9-61d21f737e7b
+		summarizeBy: none
+		sourceColumn: start_ts
+
+		variation Variation
+			isDefault
+			relationship: c7eb8b77-9c36-435c-8101-abcb527d0a9c
+			defaultHierarchy: LocalDateTable_e566faf1-1f79-4123-a4a4-870b747a39ef.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column triage_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 0f8d6781-f1c9-42a6-b4da-ebd635711bd9
+		summarizeBy: none
+		sourceColumn: triage_ts
+
+		variation Variation
+			isDefault
+			relationship: 1513297b-0990-4112-9797-8377c4bc2dc0
+			defaultHierarchy: LocalDateTable_9adadbf5-edde-4aa6-88a8-b40864b4c710.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column seen_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: e5d81cd1-3c2c-43e5-8f56-47d73bb72f61
+		summarizeBy: none
+		sourceColumn: seen_ts
+
+		variation Variation
+			isDefault
+			relationship: 43a5e7ff-ee2d-4ace-8b02-39ca63ea20cd
+			defaultHierarchy: LocalDateTable_8bbfd27a-82c2-4cd0-8819-be07f38b0c60.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column end_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: f2b86d9f-a0dd-4e07-9ce7-1f7079ee72e5
+		summarizeBy: none
+		sourceColumn: end_ts
+
+		variation Variation
+			isDefault
+			relationship: dbc531e4-0900-488f-9109-5fc8ef4df492
+			defaultHierarchy: LocalDateTable_3c651c33-10e0-417b-b26c-89511d1a1b0e.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column triage
+		dataType: string
+		lineageTag: 2acc7e26-c2db-49cb-bd8b-3ddc84395ce5
+		summarizeBy: none
+		sourceColumn: triage
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_minutes_to_clinician
+		dataType: int64
+		formatString: 0
+		lineageTag: 82c59fc2-668c-4711-873c-c257a6c69509
+		summarizeBy: sum
+		sourceColumn: target_minutes_to_clinician
+
+		annotation SummarizationSetBy = Automatic
+
+	column diagnosis_group
+		dataType: string
+		lineageTag: 604224b3-1c52-4290-8348-0f85eaeffa1b
+		summarizeBy: none
+		sourceColumn: diagnosis_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column disposition
+		dataType: string
+		lineageTag: 71255b1b-4a3f-4c9e-9f2e-a15431ffffa3
+		summarizeBy: none
+		sourceColumn: disposition
+
+		annotation SummarizationSetBy = Automatic
+
+	column wait_minutes
+		dataType: double
+		lineageTag: 9559aba4-23dc-428f-b49e-950b101c148c
+		summarizeBy: sum
+		sourceColumn: wait_minutes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column length_of_stay_hours
+		dataType: double
+		lineageTag: 30c90659-d44b-4d04-b1b3-26183557c9e1
+		summarizeBy: sum
+		sourceColumn: length_of_stay_hours
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column within_target
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 3b11bd49-c31b-4ce5-914c-be3071074ece
+		summarizeBy: none
+		sourceColumn: within_target
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi v_ae_encounter' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "mrh_bi_proto"),
+				    bi_v_ae_encounter = Source{[Schema="bi",Item="v_ae_encounter"]}[Data]
+				in
+				    bi_v_ae_encounter
+
+	annotation PBI_ResultType = Table
+

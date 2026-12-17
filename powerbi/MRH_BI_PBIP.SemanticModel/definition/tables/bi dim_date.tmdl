@@ -1,0 +1,149 @@
+table 'bi dim_date'
+	lineageTag: 236f2163-1ee3-4dd8-afbf-a881f54c2466
+	dataCategory: Time
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: ca00a806-c8d1-4329-9a16-7fe76137f1a8
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: 308aab5c-d7bc-4fc0-94b1-8bad6d72872e
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 1df98b5d-f32f-4da2-a580-81533b20318c
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 90917863-fbe1-4003-9150-6a7a864a3513
+		summarizeBy: sum
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: int64
+		formatString: 0
+		lineageTag: 32795fa1-70b5-4b27-8d04-0646723e8841
+		summarizeBy: sum
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: 66905d4e-8b20-4af1-84a4-9a70d7ce2e91
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_month
+		dataType: string
+		lineageTag: 8597731b-c146-412f-9ba4-c4f561c7a3f0
+		summarizeBy: none
+		sourceColumn: year_month
+		sortByColumn: year_month_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column week
+		dataType: int64
+		formatString: 0
+		lineageTag: 66c5ade3-8ab1-4802-aa9d-9cc7f1708cfb
+		summarizeBy: sum
+		sourceColumn: week
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_week
+		dataType: int64
+		formatString: 0
+		lineageTag: f756220e-dd5a-4c7e-96f6-d84659994443
+		summarizeBy: sum
+		sourceColumn: day_of_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_name
+		dataType: string
+		lineageTag: f2098460-5014-427d-a4aa-f3cb9184dd38
+		summarizeBy: none
+		sourceColumn: day_name
+		sortByColumn: day_of_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 01b23c56-5874-464e-b6a5-493c4f117c43
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_month_sort = 'bi dim_date'[year] * 100 + 'bi dim_date'[month]
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bcf52a6b-e88d-418c-9ae6-672994cc2cf6
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column month_start = DATE('bi dim_date'[year], 'bi dim_date'[month], 1)
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 7f47341a-5c58-4a34-a603-b5d7a44b3291
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column quarter_label = "Q" & 'bi dim_date'[quarter]
+		dataType: string
+		lineageTag: 53b0f945-c9c4-410d-b1ca-48825f9037b9
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column week_start = 'bi dim_date'[date] - WEEKDAY('bi dim_date'[date], 2) + 1
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 52e99a8f-9da3-4bbd-9232-874367e9d0c0
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	partition 'bi dim_date' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "mrh_bi_proto"),
+				    bi_dim_date = Source{[Schema="bi",Item="dim_date"]}[Data]
+				in
+				    bi_dim_date
+
+	annotation PBI_ResultType = Table
+

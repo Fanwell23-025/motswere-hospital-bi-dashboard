@@ -1,0 +1,57 @@
+table 'bi dim_department'
+	lineageTag: 2ffda292-1197-47d4-956a-1cdbf057b4eb
+
+	column department_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 42365915-07a9-4791-a254-9ddc0ba0c3d5
+		summarizeBy: none
+		sourceColumn: department_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column department_code
+		dataType: string
+		lineageTag: 4866e696-5571-4a6c-ad37-6ae02c40dbdc
+		summarizeBy: none
+		sourceColumn: department_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column department_name
+		dataType: string
+		lineageTag: a9c6ad57-8c02-4d09-8f87-594fde778666
+		summarizeBy: none
+		sourceColumn: department_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column bed_capacity
+		dataType: int64
+		formatString: 0
+		lineageTag: 84480ce4-cdeb-4aa3-96b1-0ede58e04d09
+		summarizeBy: sum
+		sourceColumn: bed_capacity
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_inpatient
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 33b6c487-f976-482f-8dc5-ec685497a1e3
+		summarizeBy: none
+		sourceColumn: is_inpatient
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi dim_department' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "mrh_bi_proto"),
+				    bi_dim_department = Source{[Schema="bi",Item="dim_department"]}[Data]
+				in
+				    bi_dim_department
+
+	annotation PBI_ResultType = Table
+

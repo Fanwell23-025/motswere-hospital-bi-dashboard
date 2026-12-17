@@ -1,0 +1,122 @@
+table 'KPI Targets'
+	lineageTag: b1f6d793-e6db-4b02-b827-2ece6568e819
+
+	column Order
+		dataType: int64
+		formatString: 0
+		lineageTag: 7635710e-6b06-4882-9660-d8cef20c997a
+		summarizeBy: none
+		sourceColumn: [Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	column KPI
+		dataType: string
+		lineageTag: cd9ad641-3ea6-47b6-81b9-2eaf7407c232
+		summarizeBy: none
+		sourceColumn: [KPI]
+		sortByColumn: Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column Definition
+		dataType: string
+		lineageTag: f01b91ee-4f46-4c43-8689-ac38ef049c77
+		summarizeBy: none
+		sourceColumn: [Definition]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Target
+		dataType: string
+		lineageTag: 81eb106d-cbe1-447d-9e71-be3829d4d618
+		summarizeBy: none
+		sourceColumn: [Target]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Direction
+		dataType: string
+		lineageTag: d7babd84-9622-4d8c-a924-e70c49ff535e
+		summarizeBy: none
+		sourceColumn: [Direction]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Source
+		dataType: string
+		lineageTag: e09a3f4b-2059-4ba8-8704-706e6cbafa3b
+		summarizeBy: none
+		sourceColumn: [Source]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Owner
+		dataType: string
+		lineageTag: adc2ff04-c7dc-4914-ba3d-ce3cd00a8c0f
+		summarizeBy: none
+		sourceColumn: [Owner]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Rule
+		dataType: string
+		lineageTag: 9ccfba9a-db93-4e99-8151-516dd8c52d63
+		summarizeBy: none
+		sourceColumn: [Rule]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Target shown' = IF(ISBLANK('KPI Targets'[Target]) || 'KPI Targets'[Target] = "", "Set by MRH", 'KPI Targets'[Target])
+		dataType: string
+		lineageTag: f852a87f-1c8b-42c8-82e1-c04330b64191
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	partition 'KPI Targets' = calculated
+		mode: import
+		source =
+				DATATABLE(
+				    "Order", INTEGER, "KPI", STRING, "Definition", STRING, "Target", STRING, "Direction", STRING, "Source", STRING, "Owner", STRING, "Rule", STRING,
+				    {
+				        {1, "Bed Occupancy %", "Occupied beds at the end of each day divided by available beds; it can exceed 100%. 85% is an alert threshold, not a target: Bagust, Place and Posnett (1999, BMJ) is a simulation showing bed-crisis risk rising above 85% and high at 90% and over.", "Alert threshold 85% (not a target)", "lower is better", "Bagust, Place and Posnett (1999), BMJ 319:155-158: a simulation, alert threshold only. The 85% rule is contested (Bain et al., 2010, MJA 192:42-43; Proudlove, 2020, HSMR). Safe occupancy varies with ward size, so occupancy is shown per ward", "Superintendent; Bed manager / matron (ward level)", "Occupied bed-days ÷ available bed-days × 100; monthly (ward occupancy today: patients at midnight ÷ beds staffed, daily)"},
+				        {2, "Average Daily Census", "Average number of inpatients in a bed at the end of each day.", BLANK(), "trend (no good or bad direction)", "Trend only", "Bed manager / matron", "Sum of end-of-day occupied beds ÷ days in the period"},
+				        {3, "Days Over Capacity", "Ward-days on which a ward had more patients at the end of the day than available beds.", BLANK(), "lower is better", "MRH to set (not covered by the research brief)", "Bed manager / matron", "Count of ward-days with occupied beds > available beds; monthly"},
+				        {4, "Admissions", "Number of inpatient admissions.", BLANK(), "trend (no good or bad direction)", "Trend only", "Bed manager / matron", "Count of inpatient admissions; daily"},
+				        {5, "Discharges", "Number of inpatient discharges (all exits from a ward).", BLANK(), "trend (no good or bad direction)", "Trend only", "Bed manager / matron", "Count of inpatient discharges; daily"},
+				        {6, "Net Flow", "Inpatient admissions minus discharges; above zero means beds are filling up.", BLANK(), "trend (no good or bad direction)", "Trend only (research brief)", "Bed manager / matron", "Admissions − discharges; daily"},
+				        {7, "Admission Rate from A&E %", "Share of A&E attendances whose outcome was admission to a ward.", BLANK(), "trend (no good or bad direction)", "Trend only (research brief)", "A&E head", "Admitted ÷ A&E attendances; daily"},
+				        {8, "A&E Attendances", "Number of A&E attendances.", BLANK(), "trend (no good or bad direction)", "Trend only", "A&E head", "Count of A&E attendances; daily and hourly"},
+				        {9, "Median Wait (min)", "Median minutes from triage to first clinician review in A&E, valid waits only.", BLANK(), "lower is better", "MRH to set (research brief)", "A&E head", "Median of valid triage-to-clinician waits; daily"},
+				        {10, "Seen Within Target %", "Share of A&E patients seen by a clinician within the SATS time for their triage colour.", "by triage colour (red immediate, orange under 10, yellow under 60, green under 240 minutes)", "higher is better", "SOURCED: SATS training manual, South African Triage Group / EMSSA (2012)", "A&E head", "Patients seen within their colour's time ÷ patients seen; daily. SATS defines five categories; this prototype measures the four live categories (blue excluded)"},
+				        {11, "Stay Over 6h %", "Share of A&E attendances that stayed longer than 6 hours.", BLANK(), "lower is better", "MRH to set (research brief)", "A&E head", "Attendances longer than 6 h ÷ attendances; daily"},
+				        {12, "Left Without Being Seen %", "Share of A&E attendances who left before being seen by a clinician.", "≤2% (proposed)", "lower is better", "PROPOSED: Island Health published performance measure (2025), target <=2%; not Botswana. Context: US median rose 1.1% to 2.1%, 2017-2021 (JAMA Netw Open, 2022)", "A&E head", "Patients who left before clinician review ÷ attendances; daily"},
+				        {13, "Wait Band Share %", "Share of A&E patients whose wait fell in each band: 0-10, 10-60, 60-240 and over 240 minutes.", BLANK(), "trend (no good or bad direction)", "Trend only", "A&E head", "A&E patients in the band ÷ A&E patients with a valid wait"},
+				        {14, "ALOS (days)", "Average inpatient length of stay in days, closed episodes only.", BLANK(), "lower is better", "MRH to set (research brief)", "Superintendent", "Inpatient days ÷ discharges; monthly"},
+				        {15, "Readmission %", "Share of inpatient admissions that were readmissions within 30 days of a live discharge; the first month of data is left out of trends because its 30-day look-back is incomplete.", BLANK(), "lower is better", "MRH to set (research brief)", "Superintendent", "Inpatient admissions flagged readmitted_30d ÷ ALL inpatient admissions; monthly. Denominator is admissions, not discharges"},
+				        {16, "Mortality %", "Deaths divided by closed inpatient episodes, excluding patients still in hospital and unknown outcomes. A&E attendances are not included.", BLANK(), "lower is better", "MRH to set (research brief)", "Superintendent", "Inpatient deaths ÷ closed inpatient episodes (encounter_type IP), excluding in_hospital and unknown; monthly. A&E excluded; not divided by discharges"},
+				        {17, "Patients per Nurse", "Patients covered divided by nurses on duty.", BLANK(), "lower is better", "MRH to set. The 1:30 general and 1:3 critical-care lines are reference levels assumed for this fictional scenario, not targets. The benchmark lines are 1:10 and 1:1. No published standard allows 1:3 in adult critical care", "Bed manager / matron", "Patients ÷ nurses on shift; each shift"},
+				        {18, "Shifts Over Safe Ratio %", "Share of inpatient ward-shifts with more than 30 patients per nurse (general wards) or 3 (ICU).", "0%", "lower is better", "Not covered by the research brief. The 1:30 general and 1:3 critical-care lines are reference levels assumed for this fictional scenario, not targets. The benchmark lines are 1:10 and 1:1", "Bed manager / matron", "Inpatient ward-shifts above 1:30 (ICU 1:3) ÷ inpatient ward-shifts; each shift"},
+				        {19, "Nurses Needed per Shift", "Average nurses needed per inpatient ward-shift: patients covered divided by the reported ratio, rounded up.", BLANK(), "trend (no good or bad direction)", "Trend only", "Bed manager / matron", "Σ roundup(patients ÷ 30, ICU ÷ 3) ÷ inpatient ward-shifts; each shift"},
+				        {20, "Nurses Short per Shift", "Average nurses missing per inpatient ward-shift: nurses needed minus nurses on duty, when above zero.", BLANK(), "lower is better", "MRH to set (not covered by the research brief)", "Bed manager / matron", "Σ max(0, nurses needed − nurses on duty) ÷ inpatient ward-shifts; each shift"},
+				        {21, "Overtime Hours", "Total overtime hours worked by ward staff.", BLANK(), "lower is better", "MRH to set (not covered by the research brief)", "Bed manager / matron", "Sum of overtime hours; monthly"},
+				        {22, "Overtime per Shift (h)", "Overtime hours divided by the number of ward-shifts.", BLANK(), "lower is better", "MRH to set (research brief)", "Bed manager / matron", "Overtime hours ÷ ward-shifts; each shift"},
+				        {23, "Doctors per Shift", "Average doctors on duty per ward-shift.", BLANK(), "trend (no good or bad direction)", "Trend only", "Bed manager / matron", "Doctors on duty ÷ ward-shifts; each shift"},
+				        {24, "Avg Arrivals per Hour", "Average number of A&E arrivals in that hour across the selected days.", BLANK(), "trend (no good or bad direction)", "Trend only", "A&E head", "A&E arrivals in the hour ÷ days with A&E arrivals; hourly"},
+				        {25, "Patients per Nurse (what-if)", "Patients per nurse if every ward-shift had the extra nurses chosen on the slider.", BLANK(), "lower is better", "MRH to set (not covered by the research brief)", "Bed manager / matron", "Patients ÷ (nurses on shift + extra nurses)"},
+				        {26, "Shifts Over Safe Ratio % (what-if)", "Share of ward-shifts still over the reported ratio with the extra nurses chosen on the slider.", "0%", "lower is better", "Not covered by the research brief. The 1:30 general and 1:3 critical-care lines are reference levels assumed for this fictional scenario, not targets. The benchmark lines are 1:10 and 1:1", "Bed manager / matron", "Ward-shifts above 1:30 (ICU 1:3) with extra nurses ÷ inpatient ward-shifts"},
+				        {27, "Annual Report Delivered", "Not measured in this prototype (no MRH data yet). Whether the annual report on operational activities was issued by its due date.", "Delivered by the due date", "higher is better", "Based on a typical hospital superintendent job description", "Superintendent", "Report issued by due date (yes/no); annual"},
+				        {28, "Referral Review Rate %", "Not measured in this prototype (no MRH data yet). Share of referrals elsewhere that the superintendent reviewed.", BLANK(), "higher is better", "MRH to set (research brief; KPA 7)", "Superintendent", "Referrals reviewed ÷ referrals made; monthly"},
+				        {29, "Discharge Before Noon %", "Not measured in this prototype (no MRH data yet). Share of eligible discharges completed before 12:00.", "≥30% (proposed)", "higher is better", "PROPOSED: published hospital improvement goal (Wertheimer et al., 2014, J Hosp Med 9(4):210-214); not a national standard and not Botswana", "Bed manager / matron", "Discharges before 12:00 ÷ eligible discharges; daily / weekly"},
+				        {30, "Admission-to-Bed Time (h)", "Not measured in this prototype (no MRH data yet). Hours from the decision to admit to an occupied ward bed.", BLANK(), "lower is better", "MRH to set (research brief)", "Bed manager / matron", "Median hours from admit decision to occupied bed; per day"},
+				        {31, "Nursing Hours per Patient Day", "Not measured in this prototype (no MRH data yet). Total nursing hours (RN, LPN and aides, excluding leave) per patient day, unit level.", BLANK(), "trend (no good or bad direction)", "Definition SOURCED: NQF #0205 Nursing Hours per Patient Day, stewarded by the American Nurses Association, collected in NDNQI. No universal target value exists, so the target is Set by MRH", "Bed manager / matron", "Total nursing hours ÷ patient days; unit level"},
+				        {32, "Falls per 1,000 Patient Days", "Not measured in this prototype (no MRH data yet). Inpatient falls per 1,000 patient days.", BLANK(), "lower is better", "MRH to set (research brief; NDNQI nurse-sensitive indicator)", "Bed manager / matron", "Falls ÷ patient days × 1,000; monthly"},
+				        {33, "Pressure Ulcer Prevalence %", "Not measured in this prototype (no MRH data yet). Share of assessed patients with a pressure ulcer.", BLANK(), "lower is better", "MRH to set (research brief; NDNQI)", "Bed manager / matron", "Patients with pressure ulcer ÷ patients assessed; monthly"},
+				        {34, "Nurse Sickness Absence %", "Not measured in this prototype (no MRH data yet). Share of scheduled nurse days lost to sickness.", BLANK(), "lower is better", "MRH to set (research brief)", "Bed manager / matron", "Sick days ÷ scheduled days; monthly"},
+				        {35, "Boarding Hours", "Not measured in this prototype (no MRH data yet). Hours admitted patients wait in A&E for a ward bed.", "≤4 h (proposed)", "lower is better", "PROPOSED: Joint Commission (2014) recommended a four-hour maximum but never made it an accreditation requirement; a current CMS eCQM uses a 240-minute threshold. Not Botswana", "A&E head", "Hours from admission decision to leaving A&E for a ward; per patient, daily median"}
+				    }
+				)
+
+	annotation PBI_ResultType = Table
+

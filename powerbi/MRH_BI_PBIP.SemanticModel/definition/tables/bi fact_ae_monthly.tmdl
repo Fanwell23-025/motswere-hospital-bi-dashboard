@@ -1,0 +1,113 @@
+table 'bi fact_ae_monthly'
+	isHidden
+	lineageTag: 446c4579-b7d7-4491-8b59-4bef04c44c6d
+
+	column provider_key
+		dataType: int64
+		formatString: 0
+		lineageTag: fb30e4b3-851b-481b-bae2-d7b2fb48c43f
+		summarizeBy: none
+		sourceColumn: provider_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: bce8c9a9-ea5e-4d74-a21c-17fae0495589
+		summarizeBy: none
+		sourceColumn: month_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column attendances_all
+		dataType: int64
+		formatString: 0
+		lineageTag: df83927d-f206-47c0-9a2c-173a4b567de1
+		summarizeBy: sum
+		sourceColumn: attendances_all
+
+		annotation SummarizationSetBy = Automatic
+
+	column attendances_type1
+		dataType: int64
+		formatString: 0
+		lineageTag: 3397a0a7-4618-4d8b-a0d1-84231503d295
+		summarizeBy: sum
+		sourceColumn: attendances_type1
+
+		annotation SummarizationSetBy = Automatic
+
+	column breaches_4h
+		dataType: int64
+		formatString: 0
+		lineageTag: 1583924f-23c4-4574-8997-86873425c1ab
+		summarizeBy: sum
+		sourceColumn: breaches_4h
+
+		annotation SummarizationSetBy = Automatic
+
+	column breaches_4h_type1
+		dataType: int64
+		formatString: 0
+		lineageTag: c8fbdfd4-8b3d-4741-a3c0-ed41c650f9f8
+		summarizeBy: sum
+		sourceColumn: breaches_4h_type1
+
+		annotation SummarizationSetBy = Automatic
+
+	column emergency_admissions
+		dataType: int64
+		formatString: 0
+		lineageTag: 96b63ed9-769e-4fde-a420-f0920860b568
+		summarizeBy: sum
+		sourceColumn: emergency_admissions
+
+		annotation SummarizationSetBy = Automatic
+
+	column dta_waits_4h
+		dataType: int64
+		formatString: 0
+		lineageTag: de259763-3ca3-4813-ab1f-3569e97d3624
+		summarizeBy: sum
+		sourceColumn: dta_waits_4h
+
+		annotation SummarizationSetBy = Automatic
+
+	column dta_waits_12h
+		dataType: int64
+		formatString: 0
+		lineageTag: ff9845a3-97a1-4344-b64e-239fd0c60d84
+		summarizeBy: sum
+		sourceColumn: dta_waits_12h
+
+		annotation SummarizationSetBy = Automatic
+
+	column breaches_12h_arrival
+		dataType: int64
+		formatString: 0
+		lineageTag: fdc300c8-eca1-45ed-937c-afa6f7e779eb
+		summarizeBy: sum
+		sourceColumn: breaches_12h_arrival
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_origin
+		dataType: string
+		lineageTag: a9c40e1f-e2a0-4225-853a-8028bec73d36
+		summarizeBy: none
+		sourceColumn: data_origin
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi fact_ae_monthly' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "mrh_bi_proto"),
+				    bi_fact_ae_monthly = Source{[Schema="bi",Item="fact_ae_monthly"]}[Data]
+				in
+				    bi_fact_ae_monthly
+
+	annotation PBI_ResultType = Table
+

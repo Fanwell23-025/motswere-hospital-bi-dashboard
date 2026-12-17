@@ -1,0 +1,39 @@
+table 'bi dim_disposition'
+	lineageTag: 83337f5e-d829-423c-8a0d-e54805c23b4a
+
+	column disposition_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 2d790f8c-30dd-4714-9066-529f70d4eb97
+		summarizeBy: none
+		sourceColumn: disposition_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column disposition
+		dataType: string
+		lineageTag: a88009b7-41de-4922-8e80-37446c30f808
+		summarizeBy: none
+		sourceColumn: disposition
+
+		annotation SummarizationSetBy = Automatic
+
+	column disposition_label = SWITCH('bi dim_disposition'[disposition], "discharged", "Discharged", "admitted", "Admitted", "referred", "Referred", "left_without_being_seen", "Left without being seen", "died", "Died", "in_hospital", "Still in hospital", "unknown", "Unknown", 'bi dim_disposition'[disposition])
+		dataType: string
+		lineageTag: 1924f9c2-6f02-429f-b223-9ab757bcae04
+		summarizeBy: none
+		sortByColumn: disposition_key
+
+		annotation SummarizationSetBy = User
+
+	partition 'bi dim_disposition' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "mrh_bi_proto"),
+				    bi_dim_disposition = Source{[Schema="bi",Item="dim_disposition"]}[Data]
+				in
+				    bi_dim_disposition
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,102 @@
+table 'bi fact_staffing'
+	lineageTag: 309f04c7-e8ef-426f-98d8-7f6404e63a19
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: dab8b191-8fda-42e9-be3b-3c1d7175ae1f
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column shift
+		dataType: string
+		lineageTag: 21991207-afde-433d-b1f1-b5a11651538e
+		summarizeBy: none
+		sourceColumn: shift
+
+		annotation SummarizationSetBy = Automatic
+
+	column department_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 7acde38d-c3f6-470a-9d60-2e1069e730c3
+		summarizeBy: none
+		sourceColumn: department_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column nurses_on_duty
+		dataType: int64
+		formatString: 0
+		lineageTag: dbc7a9f4-b1ff-4f27-a333-be6c97b3c30b
+		summarizeBy: sum
+		sourceColumn: nurses_on_duty
+
+		annotation SummarizationSetBy = Automatic
+
+	column doctors_on_duty
+		dataType: int64
+		formatString: 0
+		lineageTag: ad46c996-e2aa-4286-a65e-649d625f0e0f
+		summarizeBy: sum
+		sourceColumn: doctors_on_duty
+
+		annotation SummarizationSetBy = Automatic
+
+	column overtime_hours
+		dataType: double
+		lineageTag: aae214d6-8b9e-4069-8cd2-d5fd9605bc63
+		summarizeBy: sum
+		sourceColumn: overtime_hours
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column patients_covered
+		dataType: int64
+		formatString: 0
+		lineageTag: feff7e8e-a2f0-4c58-80db-090f4407e1f2
+		summarizeBy: sum
+		sourceColumn: patients_covered
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_origin
+		dataType: string
+		lineageTag: 2eeebcdd-acec-45e5-b3ea-8913bc0e05e2
+		summarizeBy: none
+		sourceColumn: data_origin
+
+		annotation SummarizationSetBy = Automatic
+
+	column shift_order = SWITCH('bi fact_staffing'[shift], "morning", 1, "afternoon", 2, "night", 3, 9)
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5be799d9-567b-4d09-a7a3-ed579830dfd3
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column 'Shift name' = SWITCH('bi fact_staffing'[shift], "morning", "Morning", "afternoon", "Afternoon", "night", "Night", 'bi fact_staffing'[shift])
+		dataType: string
+		lineageTag: cae387e4-ef65-4bfe-89cd-25ac7cef690d
+		summarizeBy: none
+		sortByColumn: shift_order
+
+		annotation SummarizationSetBy = User
+
+	partition 'bi fact_staffing' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "mrh_bi_proto"),
+				    bi_fact_staffing = Source{[Schema="bi",Item="fact_staffing"]}[Data]
+				in
+				    bi_fact_staffing
+
+	annotation PBI_ResultType = Table
+

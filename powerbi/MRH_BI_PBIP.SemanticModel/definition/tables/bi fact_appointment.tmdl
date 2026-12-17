@@ -1,0 +1,85 @@
+table 'bi fact_appointment'
+	isHidden
+	lineageTag: d971eab0-10d1-4cee-9a0d-9b9a16f782de
+
+	column appointment_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 392d3587-d9b0-48cc-a9f9-df4faca80aab
+		summarizeBy: sum
+		sourceColumn: appointment_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column appointment_id
+		dataType: string
+		lineageTag: 1bd0a95e-29e2-48b6-964d-f18c1d59a4fe
+		summarizeBy: none
+		sourceColumn: appointment_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column doctor_key
+		dataType: int64
+		formatString: 0
+		lineageTag: a5776fca-f662-4264-afd8-de565b8ff9b5
+		summarizeBy: none
+		sourceColumn: doctor_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: f828a825-ba17-4021-9aa2-84a14293ac11
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column appointment_time
+		dataType: dateTime
+		formatString: Long Time
+		lineageTag: 0f8ba7b3-a38e-4cbc-9a03-3b8ecd5254c7
+		summarizeBy: none
+		sourceColumn: appointment_time
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+	column reason_for_visit
+		dataType: string
+		lineageTag: 3932b0b1-9e87-4282-8c76-f4c481280d00
+		summarizeBy: none
+		sourceColumn: reason_for_visit
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: c87349a3-99f7-4c05-b089-97b567c9a116
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_origin
+		dataType: string
+		lineageTag: d9c6636a-dcfd-4e1d-9a31-6229d42010c3
+		summarizeBy: none
+		sourceColumn: data_origin
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi fact_appointment' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "mrh_bi_proto"),
+				    bi_fact_appointment = Source{[Schema="bi",Item="fact_appointment"]}[Data]
+				in
+				    bi_fact_appointment
+
+	annotation PBI_ResultType = Table
+
