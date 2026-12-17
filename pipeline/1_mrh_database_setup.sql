@@ -161,7 +161,7 @@ COMMENT ON TABLE bi.dim_triage_category IS 'South African Triage Scale colours a
 -- 02_roles.sql : role-based access and row-level security.
 -- Run as a superuser after 01_schema.sql. Passwords are set separately (never in this file):
 --   ALTER ROLE bi_exec PASSWORD '...';  (and so on)
--- Design (see Section 3 of Assignment 1): the IT administrator keeps the system running but has no
+-- Design: the IT administrator keeps the system running but has no
 -- business reading clinical records, so that role gets NO select on any fact table.
 
 DO $$ DECLARE r text; BEGIN
